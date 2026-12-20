@@ -18,10 +18,10 @@ async function boot() {
   say("Loading the image tools…");
   await py.loadPackage(["numpy", "pillow", "scipy", "scikit-learn"]);
   say("Unpacking the needlepoint tools…");
-  const files = await (await fetch("kit/manifest.json")).json();
+  const files = await (await fetch("kit/manifest.json", { cache: "no-cache" })).json();
   let done = 0;
   await Promise.all(files.map(async (f) => {
-    const r = await fetch("kit/" + f.split("/").map(encodeURIComponent).join("/"));
+    const r = await fetch("kit/" + f.split("/").map(encodeURIComponent).join("/"), { cache: "no-cache" });
     if (!r.ok) throw new Error("couldn't load kit/" + f);
     const b = new Uint8Array(await r.arrayBuffer());
     py.FS.mkdirTree("/kit/" + f.split("/").slice(0, -1).join("/"));

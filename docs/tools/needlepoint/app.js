@@ -5,7 +5,7 @@ const M = "/media";
 const PRACTICE = "practice-needle";
 
 // ---------------------------------------------------------------- worker
-const worker = new Worker("worker.js");
+const worker = new Worker("worker.js?v=" + (document.querySelector("script[src^='app.js']")?.src.split("v=")[1] || Date.now()));
 let seq = 0, logBuf = "";
 const waiting = new Map();
 worker.onmessage = (e) => {
