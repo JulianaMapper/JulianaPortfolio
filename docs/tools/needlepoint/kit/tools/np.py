@@ -209,6 +209,60 @@ def cmd_promote(a):
     rebuild_library()
 
 
+# --------------------------------------------------------------------------- import a Stitchly pattern
+def cmd_import_stitchly(a):
+    """A finished chart from the Stitchly app becomes the design as is: its own size, mesh and DMC colors (no np chart)."""
+    from tools import stitchly_import as SI
+    from tools.chart_resample import save_cells_json
+    src = Path(a.file).expanduser()
+    if not src.is_file():
+        raise NpError(f"I can't find the Stitchly file {src}.")
+    try:
+        pat = SI.load(src)
+    except ValueError as e:
+        raise NpError(f"I couldn't read {src.name}: {e}")
+    name = a.name or pat["name"]
+    slug = paths.slugify(name)
+    ddir = paths.designs_dir() / slug
+    if ddir.exists() or (paths.archive_designs_dir() / slug).exists():
+        raise NpError(f"There is already a design called '{slug}'. Pick another name, or work on that one.")
+    paths.designs_dir().mkdir(parents=True, exist_ok=True)
+    ddir.mkdir()
+    for sub in ("source", "cells", "canvas", "transfer", "qa", "edits"):
+        (ddir / sub).mkdir(exist_ok=True)
+    shutil.copyfile(src, ddir / "source" / "pattern.stitchly")
+    SI.preview_png(pat["rgb"], ddir / "source" / "source.png")
+    fname = safe_name(name, slug).replace(" ", "_")
+    SI.preview_png(pat["rgb"], ddir / "qa" / f"{fname}_preview.png")
+    npy = ddir / "cells" / f"_{fname.lower()}_cells.npy"
+    np.save(npy, pat["rgb"])
+    js = ddir / "cells" / f"{fname}_cells.json"
+    save_cells_json(js, name, pat["mesh"], pat["cls"], pat["palette"])
+    data = json.load(open(js))
+    for i, p in enumerate(pat["palette"]):
+        if p.get("dmc"):
+            data["palette"][i]["dmc"] = p["dmc"]
+    json.dump(data, open(js, "w"))
+    d = {"name": name, "slug": slug, "status": "active", "mesh": [pat["mesh"]], "size": None, "background": None,
+         "finished": None, "finished_files": [], "canvas": [], "thread_swaps": [],
+         "source": "source/source.png", "stitchly": "source/pattern.stitchly",
+         "cells": {"primary": str(npy.relative_to(ddir)), "all": [str(npy.relative_to(ddir)), str(js.relative_to(ddir))]}}
+    paths.write_json_atomic(ddir / "design.json", d)
+    d = paths.load_design(slug)
+    update_size(slug, d)
+    paths.save_design(slug, d)
+    h, w = pat["rgb"].shape[:2]
+    m = pat["mesh"]
+    with open(ddir / "LOG.md", "a") as f:
+        f.write(f"- Imported from Stitchly file {src.name}: {w}x{h} stitches on {m} mesh, {len(pat['palette']) - 1} DMC colors.\n")
+    print(f"Created designs/{slug}/ from {src.name}: {w} x {h} stitches = {w/m:.1f} x {h/m:.1f} in on {m} mesh, "
+          f"{len(pat['palette']) - 1} threads")
+    if pat["unknown"]:
+        print("WARNING: thread codes I don't know (shown gray): " + ", ".join(pat["unknown"]))
+    print(f"Next: np review {slug}")
+    rebuild_library()
+
+
 # --------------------------------------------------------------------------- chart
 def source_image(slug, d):
     s = d.get("source")
@@ -840,6 +894,11 @@ def build_parser():
     p.add_argument("idea", metavar="IDEA_FILE", help="a file in ideas/ (name or part of it) or a path")
     p.add_argument("name", help='the design name, e.g. "Little Bear"')
     p.set_defaults(fn=cmd_promote)
+
+    p = sub.add_parser("import-stitchly", help="use a finished Stitchly chart (.stitchly) as a design, no charting")
+    p.add_argument("file", metavar="FILE.stitchly")
+    p.add_argument("--name", help="design name (default: the pattern's own name)")
+    p.set_defaults(fn=cmd_import_stitchly)
 
     p = sub.add_parser("chart", help="source image -> stitch cells")
     p.add_argument("design")

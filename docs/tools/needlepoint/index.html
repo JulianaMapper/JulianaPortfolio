@@ -138,16 +138,16 @@ header.hero{background:#1C2826}
 
 <div>
 <section class="step on" id="s1">
-  <h2>1. Start with a picture</h2>
-  <p>Flat colors and clear edges work best: clip art, a drawing, a logo, a simplified photo. Everything stays on this computer; nothing is uploaded anywhere.</p>
+  <h2>1. Start with your design</h2>
+  <p>Bring a picture or a finished Stitchly chart (.stitchly). For pictures, flat colors and clear edges work best: clip art, a drawing, a logo, a simplified photo. A Stitchly chart is used exactly as charted, with its own size and DMC colors. Everything stays on this computer; nothing is uploaded anywhere.</p>
   <div class="card">
     <div class="row">
       <label>Name your design<input id="name" placeholder="Strawberry" autocomplete="off"></label>
     </div>
     <div class="drop" id="picDrop" style="margin-top:14px">
-      <p class="big">Drop a picture here</p>
+      <p class="big">Drop a picture or a .stitchly file here</p>
       <p>or</p>
-      <label class="go">Choose a picture<input type="file" id="pic" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      <label class="go">Choose a file<input type="file" id="pic" accept="image/png,image/jpeg,image/webp,image/gif,.stitchly"></label>
     </div>
   </div>
   <div class="note"><strong>First time?</strong> Try the practice needle: a little picture plus a real scan of a taped 18-mesh canvas, so you can do every step before using your own.
@@ -157,7 +157,7 @@ header.hero{background:#1C2826}
 <section class="step" id="s2">
   <h2>2. How big?</h2>
   <p id="sizeNow"></p>
-  <div class="card">
+  <div class="card" id="sizeCard">
     <div class="row">
       <label>Width in inches<input type="number" id="width" min="0.5" max="14" step="0.1" value="3"></label>
       <label>Canvas mesh<select id="mesh"><option value="13">13 mesh (beginner-friendly)</option><option value="18">18 mesh (finer)</option></select></label>
@@ -215,7 +215,7 @@ header.hero{background:#1C2826}
 
 <div id="busy" role="status"><div class="spin"></div><div id="busyText">Working…</div></div>
 
-<script src="app.js?v=1797774373"></script>
+<script src="app.js?v=1797775452"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

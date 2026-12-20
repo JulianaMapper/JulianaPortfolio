@@ -85,13 +85,15 @@ function dropZone(zone, input, onFile) {
 
 dropZone($("picDrop"), $("pic"), async (file) => {
   if (!ready) return;
-  let name = $("name").value.trim() || file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+  let name = $("name").value.trim() || file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s*\d+\s*mesh$/i, "").trim();
   $("name").value = name;
   const safe = file.name.replace(/[^\w.-]+/g, "_");
-  await busy("Adding your picture…", async () => {
+  const stitchly = /\.stitchly$/i.test(file.name);
+  await busy(stitchly ? "Reading your Stitchly chart…" : "Adding your picture…", async () => {
     await call("put", { path: `${M}/ideas/${safe}`, bytes: await file.arrayBuffer() });
     const s = await call("py", { code: `from tools import paths; paths.slugify(${JSON.stringify(name)})` });
-    const r = await np("promote", `${M}/ideas/${safe}`, name);
+    const r = stitchly ? await np("import-stitchly", `${M}/ideas/${safe}`, "--name", name)
+                       : await np("promote", `${M}/ideas/${safe}`, name);
     if (r.rc) { alertBox("s1", problem(r.out)); return; }
     await loadDesign(s);
     show(2);
@@ -127,7 +129,10 @@ function sizeText() {
 }
 
 async function enterSize() {
-  $("sizeNow").textContent = sizeText() || "Choose how wide the finished design should be. Height follows the picture's shape.";
+  const fromStitchly = !!(design && design.stitchly);
+  $("sizeCard").hidden = fromStitchly;
+  $("sizeNow").textContent = fromStitchly ? `From your Stitchly chart: ${sizeText().replace(/^Right now it's /, "")} Used exactly as charted.`
+    : sizeText() || "Choose how wide the finished design should be. Height follows the picture's shape.";
   if (design && design.mesh && design.mesh[0]) $("mesh").value = String(design.mesh[0]);
   sizeHint();
   if (design && design.cells && design.cells.primary) await renderChart();
@@ -167,10 +172,10 @@ async function renderChart() {
   $("chartOut").innerHTML = `
     <div class="card">
       <h3 style="margin-top:0">Look it over</h3>
-      <p>Your picture is on the left; what will be printed is on the right. A wrong square gets stitched, so check it now.</p>
-      ${img ? `<figure><img src="${img}" alt="Your picture beside the stitch chart"></figure>` : ""}
+      <p>${design && design.stitchly ? "This is your Stitchly chart, exactly as it will be printed." : "Your picture is on the left; what will be printed is on the right. A wrong square gets stitched, so check it now."}</p>
+      ${img ? `<figure><img src="${img}" alt="Your picture beside the stitch chart" style="${design && design.stitchly ? "max-width:360px" : ""}"></figure>` : ""}
       <h3>Threads</h3>${threadList(pal)}
-      <p style="color:var(--soft)">Not right? Try a different width, or a simpler picture with fewer colors.</p>
+      ${design && design.stitchly ? "" : `<p style="color:var(--soft)">Not right? Try a different width, or a simpler picture with fewer colors.</p>`}
       <button class="go" id="toBg">Looks good: next, background</button>
     </div>`;
   $("toBg").onclick = () => show(3);
