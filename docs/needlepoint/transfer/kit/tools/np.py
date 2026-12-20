@@ -263,6 +263,39 @@ def cmd_import_stitchly(a):
     rebuild_library()
 
 
+# --------------------------------------------------------------------------- export a Stitchly pattern
+def cmd_export_stitchly(a):
+    """The design's chart (latest edits included) as a .stitchly file for the Stitchly app. White touching the edge = bare
+    canvas; white inside the design = DMC B5200 stitches. Every other color must have a DMC number."""
+    from tools import stitchly_export as SE
+    slug, d = get_design(a.design)
+    npy = paths.primary_cells(slug, d)
+    if not npy or not npy.is_file():
+        raise NpError(f"{slug} has no chart yet. Run `np chart {slug} --size-in W --mesh N` first.")
+    mesh = (pretty_meshes(d) or [13])[0]
+    name = d.get("name") or slug
+    import contextlib, io
+    from tools import chart_resample as CR
+    tmp = paths.qa_dir(slug) / "_stitchly_cells.json"
+    with contextlib.redirect_stdout(io.StringIO()):
+        CR.npy_to_cells_json(npy, tmp, name, mesh)          # always from the PRIMARY cells, so edits are in it
+    chart = json.load(open(tmp))
+    whites = set()
+    for i, p in enumerate(chart["palette"]):
+        if min(p["rgb"]) >= 250:
+            whites.add(i)
+            p["dmc"] = {"num": "B5200", "dmc_name": "Snow White", "rgb": [255, 255, 255]}
+    try:
+        data, s = SE.build(chart, blanks=set(), title=name, credit=a.credit or "", outside=whites)
+    except SystemExit as e:
+        raise NpError(f"Can't make the Stitchly file: {e}")
+    out = Path(a.out).expanduser() if a.out else paths.design_dir(slug) / f"{re.sub(r'[^A-Za-z0-9 _-]', '-', name)}-{mesh}mesh.stitchly"
+    out.write_bytes(data)
+    paths.append_log(slug, f"np export-stitchly: {s['cols']}x{s['rows']} on {s['mesh']} mesh, {len(s['threads'])} threads -> {out.name}")
+    print(f"Stitchly file: {out}")
+    print(f"  {s['cols']} x {s['rows']} stitches on {s['mesh']} mesh, {len(s['threads'])} DMC threads, {s['blank']} bare squares")
+
+
 # --------------------------------------------------------------------------- chart
 def source_image(slug, d):
     s = d.get("source")
@@ -899,6 +932,12 @@ def build_parser():
     p.add_argument("file", metavar="FILE.stitchly")
     p.add_argument("--name", help="design name (default: the pattern's own name)")
     p.set_defaults(fn=cmd_import_stitchly)
+
+    p = sub.add_parser("export-stitchly", help="save the design's chart as a .stitchly file (Stitchly app)")
+    p.add_argument("design")
+    p.add_argument("-o", "--out", help="where to write it (default: the design folder)")
+    p.add_argument("--credit", help="a line for the pattern notes")
+    p.set_defaults(fn=cmd_export_stitchly)
 
     p = sub.add_parser("chart", help="source image -> stitch cells")
     p.add_argument("design")

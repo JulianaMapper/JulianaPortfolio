@@ -213,6 +213,27 @@ def export_cmd(filed, mesh, name, npy, qa_dir):
             "--out-npy", str(npy), "--out-dir", str(qa_dir)]
 
 
+def run_export(cmd):
+    """subprocess.run(cmd) -- except in the browser (Pyodide has no processes), where the module runs in this process."""
+    if sys.platform != "emscripten":
+        return subprocess.run(cmd, cwd=str(paths.repo_root()), capture_output=True, text=True)
+    import contextlib, io, runpy, types
+    mod, argv = cmd[2], cmd[3:]
+    out, old = io.StringIO(), sys.argv
+    code = 0
+    try:
+        sys.argv = [mod] + argv
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            runpy.run_module(mod, run_name="__main__", alter_sys=False)
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+        if not isinstance(e.code, (int, type(None))):
+            out.write(str(e.code))
+    finally:
+        sys.argv = old
+    return types.SimpleNamespace(returncode=code, stdout=out.getvalue(), stderr="")
+
+
 # --------------------------------------------------------------------------- main
 def apply(args):
     downloads = Path(args.downloads).expanduser() if args.downloads else Path.home() / "Downloads"
@@ -278,7 +299,7 @@ def apply(args):
     cmd = export_cmd(filed, mesh, name, npy, qa)
     m0 = npy.stat().st_mtime_ns
     try:
-        r = subprocess.run(cmd, cwd=str(paths.repo_root()), capture_output=True, text=True)
+        r = run_export(cmd)
     except Exception as e:
         rollback(f"The export could not start ({type(e).__name__}: {e}).")
     if r.returncode != 0:

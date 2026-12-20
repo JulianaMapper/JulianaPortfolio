@@ -450,6 +450,8 @@ im.thumbnail((900, 900)); im.save(${JSON.stringify(close)})` });
     $("status").textContent = "Ready. Your designs stay in this browser.";
     await refreshDesigns();
     refreshNav();
+    const want = new URLSearchParams(location.search).get("design");
+    if (want && (await ls(`${M}/designs`)).includes(want)) { await loadDesign(want); show(design.stitchly ? 2 : 3); }
   } catch (e) {
     $("status").textContent = "Couldn't start: " + e.message;
     alertBox("s1", "The tools couldn't load in this browser: " + e.message + "\nTry a current Chrome, Edge or Safari on a computer.");
