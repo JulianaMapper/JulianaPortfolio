@@ -22,14 +22,15 @@ const readBytes = (path) => call("get", { path });
 const ls = (path) => call("ls", { path });
 
 async function busy(text, fn) {
+  const t0 = Date.now();
   $("busyText").textContent = text; $("busy").classList.add("on");
-  document.querySelectorAll("button").forEach((b) => b.dataset.was = b.disabled);
-  try { return await fn(); } finally { $("busy").classList.remove("on"); }
+  const tick = setInterval(() => { $("busyText").textContent = `${text} ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
+  try { return await fn(); } finally { clearInterval(tick); $("busy").classList.remove("on"); }
 }
 const blobURL = (bytes, type = "image/png") => URL.createObjectURL(new Blob([bytes], { type }));
 
 // ---------------------------------------------------------------- state
-let slug = null, design = null, ready = false, lastDots = {};
+let slug = null, design = null, ready = false, lastDots = {}, gridNote = "";
 const dpath = (s = slug) => `${M}/designs/${s}`;
 
 async function loadDesign(s) {
@@ -139,10 +140,11 @@ async function enterSize() {
   else $("chartOut").innerHTML = "";
 }
 
-$("chartBtn").addEventListener("click", () => busy("Turning the picture into stitches (about 10 seconds)…", async () => {
+$("chartBtn").addEventListener("click", () => busy("Turning the picture into stitches…", async () => {
   const r = await np("chart", slug, "--size-in", $("width").value, "--mesh", $("mesh").value);
   if (r.rc) { $("chartOut").innerHTML = `<div class="warn"></div>`; $("chartOut").firstChild.textContent = problem(r.out); return; }
   await loadDesign(slug);
+  gridNote = ((m) => m ? `${m[1]} × ${m[2]} squares` : "")(r.out.match(/^\[grid\] counted (\d+) x (\d+) squares/m));
   $("sizeNow").textContent = sizeText();
   await renderChart();
 }));
@@ -173,6 +175,7 @@ async function renderChart() {
     <div class="card">
       <h3 style="margin-top:0">Look it over</h3>
       <p>${design && design.stitchly ? "This is your Stitchly chart, exactly as it will be printed." : "Your picture is on the left; what will be printed is on the right. A wrong square gets stitched, so check it now."}</p>
+      ${gridNote ? `<div class="good">This picture was already a stitch chart (like ChatGPT or Gemini make), so it was read square by square: ${esc(gridNote)}. The width box doesn't apply to it.</div>` : ""}
       ${img ? `<figure><img src="${img}" alt="Your picture beside the stitch chart" style="${design && design.stitchly ? "max-width:360px" : ""}"></figure>` : ""}
       <h3>Threads</h3>${threadList(pal)}
       ${design && design.stitchly ? "" : `<p style="color:var(--soft)">Not right? Try a different width, or a simpler picture with fewer colors.</p>`}

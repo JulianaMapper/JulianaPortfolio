@@ -27,8 +27,10 @@ const ls = (path) => call("ls", { path });
 const blobURL = (bytes, type = "image/png") => URL.createObjectURL(new Blob([bytes], { type }));
 
 async function busy(text, fn) {
+  const t0 = Date.now();
   $("busyText").textContent = text; $("busy").classList.add("on");
-  try { return await fn(); } finally { $("busy").classList.remove("on"); }
+  const tick = setInterval(() => { $("busyText").textContent = `${text} ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
+  try { return await fn(); } finally { clearInterval(tick); $("busy").classList.remove("on"); }
 }
 function problem(out) {
   let lines = out.split("\n").filter((l) => /ABORT|^np: |Error|error:/.test(l));
@@ -76,7 +78,7 @@ document.querySelectorAll("main nav button").forEach((b) => b.addEventListener("
 $("designs").addEventListener("change", async (e) => { await loadDesign(e.target.value || null); show(e.target.value ? 2 : 1); });
 
 // ---------------------------------------------------------------- step 1: picture -> chart
-let picFile = null;
+let picFile = null, gridNote = "";
 const zone = $("picDrop"), input = $("pic");
 zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("over"); });
 zone.addEventListener("dragleave", () => zone.classList.remove("over"));
@@ -98,7 +100,7 @@ function enterPicture() {
   if (design && design.cells && design.cells.primary) renderChart(); else $("chartOut").innerHTML = "";
 }
 
-$("chartBtn").addEventListener("click", () => busy("Turning the picture into stitches (about 10 seconds)…", async () => {
+$("chartBtn").addEventListener("click", () => busy("Turning the picture into stitches…", async () => {
   if (!ready) return;
   const name = $("name").value.trim() || "My pattern";
   const newPicture = !!picFile;
@@ -121,6 +123,7 @@ $("chartBtn").addEventListener("click", () => busy("Turning the picture into sti
   if (r.rc) { say("chartOut", problem(r.out)); return; }
   await loadDesign(slug);
   editorFor = null;
+  gridNote = ((m) => m ? `${m[1]} × ${m[2]} squares` : "")(r.out.match(/^\[grid\] counted (\d+) x (\d+) squares/m));
   await renderChart();
 }));
 
@@ -151,6 +154,7 @@ async function renderChart() {
   $("chartOut").innerHTML = `
     <div class="card">
       <h3 style="margin-top:0">Your chart: ${esc(sizeText())}</h3>
+      ${gridNote ? `<div class="good">This picture was already a stitch chart (like ChatGPT or Gemini make), so it was read square by square: ${esc(gridNote)}. The width box doesn't apply to it.</div>` : ""}
       ${img ? `<figure><img src="${img}" alt="Your picture beside the stitch chart"></figure>` : ""}
       <h3>Threads</h3>${threadList(await palette())}
       <p style="color:var(--soft)">Too much detail or too many colors? Try a different width, or a simpler picture.</p>

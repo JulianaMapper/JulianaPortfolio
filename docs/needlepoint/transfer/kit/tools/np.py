@@ -312,6 +312,21 @@ def source_image(slug, d):
     raise NpError(f"{slug} has no source image I can read in {sd} (HEIC photos need converting first).")
 
 
+def write_side_by_side(picture, npy, out, height=520):
+    """The picture beside its stitch chart (what the page shows after charting)."""
+    from PIL import Image
+    chart = np.load(npy)[:, :, :3].astype("uint8")
+    h, w = chart.shape[:2]
+    k = max(1, height // h)
+    right = Image.fromarray(chart).resize((w * k, h * k), Image.NEAREST)
+    left = Image.open(picture).convert("RGB")
+    left = left.resize((max(1, round(left.width * right.height / left.height)), right.height), Image.LANCZOS)
+    gap = 24
+    canvas = Image.new("RGB", (left.width + gap + right.width, right.height), (255, 255, 255))
+    canvas.paste(left, (0, 0)); canvas.paste(right, (left.width + gap, 0))
+    canvas.save(out)
+
+
 def cmd_chart(a):
     slug, d = get_design(a.design)
     src = source_image(slug, d)
@@ -323,8 +338,43 @@ def cmd_chart(a):
     paths.ensure_subdirs(slug, ("cells", "qa"))
     cells, qa = paths.cells_dir(slug), paths.qa_dir(slug)
     before = {p: p.stat().st_mtime for p in cells.glob("*")}
+    if not a.resample and not a.tool_args:
+        from tools import ai_grid
+        from PIL import Image
+        im = Image.open(src)
+        if ai_grid.detect(np.asarray(im.convert("RGB"))):
+            print("[grid] This picture is already a stitch chart (a grid of squares, like ChatGPT or Gemini make), "
+                  "so I'm reading it square by square instead of resizing it.")
+            a.resample = True
+        else:
+            # big pictures chart just as well smaller, and much faster (a browser is ~8x slower than a Mac)
+            need = max(1000, int((a.size_in or 3) * mesh * 12))
+            if max(im.size) > need * 1.2:
+                k = need / max(im.size)
+                small = qa / f"_chart_input{src.suffix.lower() if src.suffix.lower() in ('.png', '.jpg', '.jpeg') else '.png'}"
+                im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB").resize(
+                    (round(im.size[0] * k), round(im.size[1] * k)), Image.LANCZOS).save(small)
+                print(f"[chart] working from a {round(im.size[0] * k)} x {round(im.size[1] * k)} copy of the "
+                      f"{im.size[0]} x {im.size[1]} picture (plenty of detail for this size)")
+                src = small
     if a.resample:
-        args = [str(src), "--mesh", str(mesh), "--name", name, "--out-dir", qa, "--cells-dir", cells] + shlex.split(a.tool_args)
+        extra = shlex.split(a.tool_args)
+        if "--nc" not in extra and "--box" not in extra:
+            # AI grid charts (ChatGPT, Gemini): the size label is often wrong and the grid is uneven. Follow the drawn
+            # lines, redraw one flat block per square on an even grid, and read that.
+            from tools import ai_grid
+            from PIL import Image
+            r = ai_grid.rectify(np.asarray(Image.open(src).convert("RGB")))
+            if r:
+                rect, nc_, nr_, info = r
+                flat = qa / "_grid_read.png"
+                Image.fromarray(rect).save(flat)
+                src = flat
+                h_, w_ = rect.shape[:2]
+                extra += ["--nc", str(nc_), "--nr", str(nr_), "--box", f"0,0,{w_},{h_}", "--no-legend"]
+                print(f"[grid] counted {nc_} x {nr_} squares by following the drawn lines"
+                      + (f" (uneven grid: widest square {info['uneven']}x the narrowest)" if info["uneven"] > 1.1 else ""))
+        args = [str(src), "--mesh", str(mesh), "--name", name, "--out-dir", qa, "--cells-dir", cells] + extra
         rc = run_module("chart_resample", args)
         tool = "chart_resample"
     else:
@@ -342,6 +392,8 @@ def cmd_chart(a):
     if not npy.is_file():
         raise NpError(f"{tool} finished but I can't find {npy.name} in {cells}. Check its output above.")
     rel = paths.set_primary_cells(slug, npy)
+    if tool == "chart_resample":
+        write_side_by_side(source_image(slug, paths.load_design(slug)), npy, qa / f"{name.replace(' ', '_')}_preview.png")
     d = paths.load_design(slug)
     for p in cells.glob("*"):
         r = str(p.relative_to(paths.design_dir(slug)))
