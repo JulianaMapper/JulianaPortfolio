@@ -28,6 +28,9 @@ async function boot() {
     py.FS.writeFile("/kit/" + f, b);
     if (++done % 20 === 0) say(`Unpacking the needlepoint tools… ${done}/${files.length}`);
   }));
+  for (const pkg of ["/kit/tools", "/kit/tools/threads"]) {      // package markers (empty; not served by GitHub Pages)
+    py.FS.mkdirTree(pkg); try { py.FS.stat(pkg + "/__init__.py"); } catch { py.FS.writeFile(pkg + "/__init__.py", ""); }
+  }
   py.FS.mkdirTree("/media");
   try { py.FS.mount(py.FS.filesystems.IDBFS, {}, "/media"); await syncFS(true); } catch (e) { postMessage({ log: "Designs won't be saved between visits here: " + e }); }
   await py.runPythonAsync(`
