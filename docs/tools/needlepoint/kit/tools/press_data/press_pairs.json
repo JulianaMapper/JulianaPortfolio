@@ -1,0 +1,285 @@
+{
+ "about": "Measured design-RGB -> printed-RGB pairs from pressed canvases. tools/press_model.py refits from this file on every run. To add a scan: append pairs (cell-center medians of one design color, interior cells only) to a new or existing measurement entry; set \"use\": false to keep a measurement on file without fitting it.",
+ "measurements": [
+  {
+   "id": "caspar-2026-10-21",
+   "source": "Caspar (three-wise-men) pressed canvas scan, registered to the chart with caspar_lib.REG; cell-center medians per design color",
+   "pressed": "2026-10-21",
+   "measured": "2026-10-24",
+   "use": false,
+   "pairs": [
+    {
+     "name": "Caspar robe red",
+     "design": [
+      189,
+      69,
+      71
+     ],
+     "printed": [
+      152,
+      72,
+      90
+     ]
+    },
+    {
+     "name": "Gold",
+     "design": [
+      216,
+      160,
+      74
+     ],
+     "printed": [
+      123,
+      65,
+      67
+     ]
+    },
+    {
+     "name": "Finishing guide gray",
+     "design": [
+      229,
+      229,
+      229
+     ],
+     "printed": [
+      171,
+      149,
+      162
+     ]
+    },
+    {
+     "name": "Caspar deep robe",
+     "design": [
+      105,
+      27,
+      44
+     ],
+     "printed": [
+      57,
+      24,
+      33
+     ]
+    },
+    {
+     "name": "Melchior deep teal hood",
+     "design": [
+      40,
+      85,
+      92
+     ],
+     "printed": [
+      46,
+      44,
+      59
+     ]
+    },
+    {
+     "name": "Hair / beard black",
+     "design": [
+      42,
+      36,
+      34
+     ],
+     "printed": [
+      28,
+      23,
+      30
+     ]
+    },
+    {
+     "name": "Caspar skin caramel",
+     "design": [
+      210,
+      145,
+      90
+     ],
+     "printed": [
+      115,
+      50,
+      56
+     ]
+    },
+    {
+     "name": "White (hood, eyes)",
+     "design": [
+      239,
+      233,
+      228
+     ],
+     "printed": [
+      164,
+      136,
+      147
+     ]
+    },
+    {
+     "name": "Dark gold olive",
+     "design": [
+      117,
+      103,
+      52
+     ],
+     "printed": [
+      58,
+      35,
+      36
+     ]
+    }
+   ],
+   "use_note": "2026-12-02: switched off. The Nine Ornaments pillow press (current paper/printer/canvas) printed 15-35 L* lighter than this fit predicted; Caspar no longer matches the process. KEPT on purpose: she still has some cheap canvas. Pressing on it -> set this use:true and the pillow one use:false (or fit both separately).",
+   "canvas": "old cheap canvas (assumed: pressed 10/21, before she switched canvases)"
+  },
+  {
+   "id": "nine-ornaments-2026-12-02",
+   "date": "2026-12-02",
+   "use": true,
+   "source": "gang/last-three-sheets/after_press/sheet2_after_sub_scan.png (Needlepoint iCloud folder), sheet 2 pressed 12/2, Epson ET-2800 print_transfer at 100%, her new canvas",
+   "note": "Chart registered to the scan (45.9 px/stitch, 180 deg). Printed = median of thread pixels (holes masked) at interior cell centers. Ornament 1 (top-left corner) printed faded/blotchy (poor contact at that corner), so excluded.",
+   "pairs": [
+    {
+     "name": "wine",
+     "design": [
+      123,
+      33,
+      51
+     ],
+     "printed": [
+      83,
+      44,
+      52
+     ],
+     "n_cells": 140
+    },
+    {
+     "name": "gold cap",
+     "design": [
+      211,
+      173,
+      85
+     ],
+     "printed": [
+      196,
+      134,
+      66
+     ],
+     "n_cells": 45
+    },
+    {
+     "name": "cream",
+     "design": [
+      243,
+      233,
+      196
+     ],
+     "printed": [
+      212,
+      188,
+      128
+     ],
+     "n_cells": 774
+    },
+    {
+     "name": "green",
+     "design": [
+      117,
+      134,
+      92
+     ],
+     "printed": [
+      103,
+      109,
+      77
+     ],
+     "n_cells": 292
+    },
+    {
+     "name": "dark green",
+     "design": [
+      88,
+      102,
+      65
+     ],
+     "printed": [
+      61,
+      70,
+      53
+     ],
+     "n_cells": 320
+    },
+    {
+     "name": "pink",
+     "design": [
+      216,
+      160,
+      152
+     ],
+     "printed": [
+      204,
+      122,
+      102
+     ],
+     "n_cells": 274
+    },
+    {
+     "name": "light pink",
+     "design": [
+      236,
+      197,
+      194
+     ],
+     "printed": [
+      231,
+      156,
+      135
+     ],
+     "n_cells": 94
+    },
+    {
+     "name": "rose",
+     "design": [
+      187,
+      101,
+      115
+     ],
+     "printed": [
+      174,
+      66,
+      66
+     ],
+     "n_cells": 102
+    },
+    {
+     "name": "slate bg line (dark)",
+     "design": [
+      86,
+      106,
+      106
+     ],
+     "printed": [
+      85,
+      97,
+      97
+     ],
+     "n_cells": null,
+     "how": "2026-12-03: k-means on thread pixels (max>70) in a clean background gap between ornaments 4/5 (scan thumb box 380,560-470,700 at 1152 wide)"
+    },
+    {
+     "name": "sage-gray bg line (light)",
+     "design": [
+      142,
+      167,
+      162
+     ],
+     "printed": [
+      142,
+      155,
+      148
+     ],
+     "n_cells": null,
+     "how": "same region"
+    }
+   ],
+   "canvas": "new canvas (current default)"
+  }
+ ]
+}
