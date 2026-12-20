@@ -245,12 +245,19 @@ Image.fromarray(a[:, :, :3].astype("uint8")).resize((w * s, h * s), Image.NEARES
           <p><button class="go" id="getStitchly">Download ${esc(base)}.stitchly</button></p>
           <p style="color:var(--soft)">Open it in the Stitchly app (AirDrop or save it to Files on your iPhone or iPad).</p>
           <h3>Threads</h3>${threadList(await palette())}
-          <h3>Next</h3>
-          <p><a class="alt" id="toTransfer" href="${TRANSFER}?design=${encodeURIComponent(slug)}">Make a sublimation transfer with it →</a></p>
         </div>
-      </div>`;
+      </div>
+      <a class="huge" id="toTransfer" href="${TRANSFER}?design=${encodeURIComponent(slug)}">Make a sublimation transfer with it →<small>Pick a background, scan your blank canvas, and print it to press on</small></a>`;
     $("getStitchly").onclick = () => save(bytes, `${base}-${mesh}mesh.stitchly`, "application/octet-stream");
   });
+}
+
+
+// rights checkboxes: the drop zone stays locked until it's ticked
+for (const [box, zone] of [["rightsUp", "picDrop"], ["rightsTr", "scanDrop"]]) {
+  if (!$(box) || !$(zone)) continue;
+  const sync = () => { $(zone).classList.toggle("locked", !$(box).checked); localStorage.setItem("np_" + box, $(box).checked ? "1" : ""); };
+  $(box).checked = !!localStorage.getItem("np_" + box); $(box).onchange = sync; sync();
 }
 
 // ---------------------------------------------------------------- boot

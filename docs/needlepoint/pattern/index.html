@@ -89,6 +89,11 @@ body.wide main{max-width:none}
 #studio{width:100%;height:82vh;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .fixbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
 #picName{margin-top:12px;color:var(--soft)}
+.rights{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.45;cursor:pointer}
+.rights input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--blue)}
+.locked{opacity:.45;pointer-events:none}
+a.huge{display:block;text-align:center;padding:22px 28px;border-radius:14px;background:var(--blue);color:#fff;font:700 22px Figtree,system-ui,sans-serif;text-decoration:none;margin-top:8px}
+a.huge small{display:block;font:500 15px Figtree,system-ui,sans-serif;opacity:.9;margin-top:4px}
 
 /* site skin */
 :root{color-scheme:light;--bg:#F7F5F0;--panel:#FEFEFE;--line:#E0DDD8;--ink:#1C2826;--soft:#4A5A54;
@@ -147,7 +152,8 @@ header.hero{background:#1C2826}
     <div class="row">
       <label>Name your pattern<input id="name" placeholder="Strawberry" autocomplete="off"></label>
     </div>
-    <div class="drop" id="picDrop" style="margin-top:14px">
+    <label class="rights"><input type="checkbox" id="rightsUp"> I made this design myself, or I own the rights or have permission to use it.</label>
+    <div class="drop locked" id="picDrop" style="margin-top:14px">
       <p class="big">Drop a picture here</p>
       <p>or</p>
       <label class="go">Choose a picture<input type="file" id="pic" accept="image/png,image/jpeg,image/webp,image/gif"></label>
@@ -185,6 +191,6 @@ header.hero{background:#1C2826}
 
 <div id="busy" role="status"><div class="spin"></div><div id="busyText">Working…</div></div>
 
-<script src="pattern.js?v=1797796096"></script>
+<script src="pattern.js?v=1797796685"></script>
 </body>
 </html>

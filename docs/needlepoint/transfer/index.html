@@ -84,6 +84,19 @@ pre{overflow:auto;max-height:340px;background:var(--panel);padding:12px;border-r
 .corners{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .corners button.on{border-color:var(--pink);background:var(--pink-bg)}
 ol.howto{padding-left:22px}ol.howto li{margin:6px 0;max-width:68ch}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;text-align:left;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink);font-family:inherit;line-height:1.35}
+label.chip{display:flex;align-items:center;gap:6px}
+.chip input{font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px}
+.chip small{font-weight:400;font-size:13px;color:var(--soft)}
+.chip.on{border-color:var(--blue);background:var(--blue-bg)}
+.rights{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.45;cursor:pointer}
+.rights input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--blue)}
+.locked{opacity:.45;pointer-events:none}
+a.huge,button.huge{display:block;text-align:center;padding:22px 28px;border-radius:14px;background:var(--blue);color:#fff;font:700 22px Figtree,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.example{margin:12px 0 0}.example img{width:100%;border-radius:10px;border:1px solid var(--line)}
+.blackpaper{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:10px;background:#1d1f1e;color:#fff;margin:0 0 14px}
+.blackpaper b{font-size:18px}
 
 /* site skin */
 :root{color-scheme:light;--bg:#F7F5F0;--panel:#FEFEFE;--line:#E0DDD8;--ink:#1C2826;--soft:#4A5A54;
@@ -144,7 +157,8 @@ header.hero{background:#1C2826}
     <div class="row">
       <label>Name your design<input id="name" placeholder="Strawberry" autocomplete="off"></label>
     </div>
-    <div class="drop" id="picDrop" style="margin-top:14px">
+    <label class="rights"><input type="checkbox" id="rightsUp"> I made this design myself, or I own the rights or have permission to use it.</label>
+    <div class="drop locked" id="picDrop" style="margin-top:4px">
       <p class="big">Drop a picture or a .stitchly file here</p>
       <p>or</p>
       <label class="go">Choose a file<input type="file" id="pic" accept="image/png,image/jpeg,image/webp,image/gif,.stitchly"></label>
@@ -170,22 +184,25 @@ header.hero{background:#1C2826}
 
 <section class="step" id="s3">
   <h2>3. Pick a background</h2>
-  <p>Fill around your design, or leave the canvas bare. One square is one stitch.</p>
-  <div id="bgOut"><button class="go" id="bgBtn">Show background ideas</button></div>
+  <div id="bgOut"></div>
 </section>
 
 <section class="step" id="s4">
   <h2>4. Scan your blank canvas</h2>
+  <div class="blackpaper"><span style="font-size:30px">⬛</span><div><b>Put a sheet of black paper behind the canvas.</b><br>Lay the canvas on the scanner glass, then a black sheet on top of it, then close the lid. The holes need to show dark so the tool can find every one.</div></div>
   <div class="card">
     <h3 style="margin-top:0">Get the canvas ready</h3>
     <ol class="howto">
       <li><strong>Tape the edges</strong> so it lies flat. Leave at least 1 inch of open mesh around where the design goes.</li>
       <li><strong>Poke 4 pin-pricks</strong> through the tape, one near each corner.</li>
       <li><strong>Color each pin-prick</strong> with a marker. Mark <strong>one</strong> differently (another color, or circle it): that tells the tool which way is up.</li>
-      <li><strong>Scan at 600 DPI</strong> on a black sheet of paper. Save it as a PNG or JPEG.</li>
+      <li><strong>Black paper behind it</strong>, then <strong>scan at 600 DPI</strong>. Save it as a PNG or JPEG.</li>
     </ol>
+    <h3>This is what a good scan looks like</h3>
+    <figure class="example"><img src="img/scan_example.jpg" alt="A scanned blank canvas on black paper: tape on all four edges, a colored pin-prick near each corner, and one pin-prick circled in blue to show which way is up."></figure>
   </div>
-  <div class="drop" id="scanDrop">
+  <label class="rights"><input type="checkbox" id="rightsTr"> I own the rights to this design or have permission to print it on canvas. I won't use this tool to copy someone else's design.</label>
+  <div class="drop locked" id="scanDrop">
     <p class="big">Drop your 600 DPI canvas scan here</p>
     <p>or</p>
     <label class="go">Choose the scan<input type="file" id="scan" accept="image/png,image/jpeg,image/tiff"></label>
@@ -215,7 +232,7 @@ header.hero{background:#1C2826}
 
 <div id="busy" role="status"><div class="spin"></div><div id="busyText">Working…</div></div>
 
-<script src="app.js?v=1797796096"></script>
+<script src="app.js?v=1797796685"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

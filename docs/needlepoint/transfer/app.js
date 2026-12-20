@@ -185,18 +185,70 @@ async function renderChart() {
 }
 
 // ---------------------------------------------------------------- step 3: background
+function designInches() {
+  const st = design && design.size && design.size.stitches_wh, m = design && (design.mesh || [])[0];
+  return st && m ? [st[0] / m, st[1] / m] : [3, 3];
+}
 async function enterBackground() {
   const qa = await ls(`${dpath()}/qa`);
-  if (qa.some((f) => f.endsWith("_background_options.html"))) await renderOptions();
-  else $("bgOut").innerHTML = `<button class="go" id="bgBtn">Show background ideas</button>`, $("bgBtn").onclick = makeOptions;
+  if (design.background_pick !== undefined && qa.some((f) => f.endsWith("_background_options.html"))) return renderOptions();
+  askHelp();
 }
-$("bgBtn").onclick = makeOptions;
-
-function makeOptions() {
+function askHelp() {
+  $("bgOut").innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">Want help with a background?</h3>
+      <p>A background fills the canvas around your design, so it finishes as a neat circle. Or leave the canvas bare and stitch just the design.</p>
+      <div class="row"><button class="go" id="bgYes">Yes, help me pick one</button><button class="alt" id="bgNo">No thanks, just my design</button></div>
+    </div>`;
+  $("bgYes").onclick = askSize;
+  $("bgNo").onclick = () => pick(0, true);
+}
+function askSize() {
+  const [w, h] = designInches(), longest = Math.max(w, h);
+  const min = Math.ceil((longest + 0.15) * 4) / 4;
+  const sizes = [min, min + 0.5, min + 1];
+  const m = (design.mesh || [13])[0];
+  $("bgOut").innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">What size circle?</h3>
+      <p>Your design is ${w.toFixed(1)} × ${h.toFixed(1)} in. The circle goes around it.</p>
+      <div class="chips" id="sizeChips">${sizes.map((s, i) => `<button class="chip${i === 1 ? " on" : ""}" data-s="${s}">${s} in<br><small>${i === 0 ? "snug" : i === 1 ? "a little room" : "roomy"} · ${Math.round(s * m)} stitches</small></button>`).join("")}
+        <label class="chip">Other<input type="number" id="sizeOther" min="${min}" max="14" step="0.25" placeholder="${min + 1.5}" style="width:5em"> in</label></div>
+      <h3>What kind?</h3>
+      <div class="chips" id="kindChips">
+        <button class="chip on" data-k="decorative">Decorative stitches<br><small>textured fills: mosaic, Scotch, Hungarian…</small></button>
+        <button class="chip" data-k="generic">Colors and patterns<br><small>gingham, stripes, dots, confetti…</small></button>
+      </div>
+      <p style="margin-top:16px"><button class="go" id="bgShow">Show me background ideas</button></p>
+    </div>`;
+  const chipGroup = (id) => $(id).querySelectorAll("button.chip").forEach((c) => c.onclick = () => {
+    $(id).querySelectorAll("button.chip").forEach((x) => x.classList.toggle("on", x === c)); if (id === "sizeChips") $("sizeOther").value = "";
+  });
+  chipGroup("sizeChips"); chipGroup("kindChips");
+  $("sizeOther").oninput = () => $("sizeChips").querySelectorAll("button.chip").forEach((x) => x.classList.remove("on"));
+  $("bgShow").onclick = () => {
+    const other = +$("sizeOther").value;
+    const size = other || +($("sizeChips").querySelector("button.chip.on")?.dataset.s || sizes[1]);
+    const kind = $("kindChips").querySelector("button.chip.on")?.dataset.k || "decorative";
+    makeOptions(size, kind);
+  };
+}
+function makeOptions(size, kind) {
   return busy("Drawing background ideas…", async () => {
-    const r = await np("review", slug, "--no-open");
+    const r = await np("review", slug, "--no-open", "--bg-size", String(size), "--set", kind);
     if (r.rc) { $("bgOut").innerHTML = `<div class="warn"></div>`; $("bgOut").firstChild.textContent = problem(r.out); return; }
     await renderOptions();
+  });
+}
+async function pick(n, next = false) {
+  return busy("Saving your pick…", async () => {
+    const r = await np("background", slug, n === 0 ? "none" : String(n));
+    if (r.rc) { alertBox("s3", problem(r.out)); return; }
+    const d = await readJSON(`${dpath()}/design.json`); d.background_pick = n;
+    await call("setjson", { path: `${dpath()}/design.json`, value: d });
+    await loadDesign(slug);
+    if (next) show(4); else await renderOptions();
   });
 }
 
@@ -217,15 +269,10 @@ async function renderOptions() {
     <button data-n="${o.n}" class="${cur === o.n ? "on" : ""}" aria-pressed="${cur === o.n}">
       ${o.src ? `<img src="${o.src}" alt="">` : ""}<strong>${esc(o.label)}</strong>
       ${o.dmc.length ? `<br><span style="color:var(--soft)">${o.dmc.map(esc).join(" · ")}</span>` : ""}</button>`).join("") + `</div>
-    <p style="margin-top:14px"><button class="go" id="toScan" ${cur === undefined ? "disabled" : ""}>Next: scan your canvas</button></p>`;
-  $("bgOut").querySelectorAll(".opts button").forEach((b) => b.onclick = () => busy("Saving your pick…", async () => {
-    const n = +b.dataset.n;
-    const r = await np("background", slug, n === 0 ? "none" : String(n));
-    if (r.rc) { alertBox("s3", problem(r.out)); return; }
-    const d = await readJSON(`${dpath()}/design.json`); d.background_pick = n;
-    await call("setjson", { path: `${dpath()}/design.json`, value: d });
-    await loadDesign(slug); await renderOptions();
-  }));
+    <p style="margin-top:14px"><button class="go" id="toScan" ${cur === undefined ? "disabled" : ""}>Next: scan your canvas</button>
+      <button class="alt" id="bgAgain">Change the size or kind</button></p>`;
+  $("bgOut").querySelectorAll(".opts button").forEach((b) => b.onclick = () => pick(+b.dataset.n));
+  $("bgAgain").onclick = askSize;
   $("toScan").onclick = () => show(4);
 }
 
@@ -267,6 +314,7 @@ im.convert("RGB").save(out, dpi=(d, d)); f"{out}|{d}|{0 if dpi and dpi[0] else 1
 });
 
 async function build(extra = []) {
+  if ($("rightsTr") && !$("rightsTr").checked) { show(4); alertBox("s4", "Tick the box above first: it confirms you have the rights to print this design."); $("rightsTr").focus(); return; }
   await busy("Finding every hole in your canvas and painting the design on it…", async () => {
     const args = ["transfer", slug, "--no-open", ...extra];
     if (slug === PRACTICE && !extra.length) args.push("--place", "center", "--tight");   // the practice canvas is tiny
@@ -442,6 +490,14 @@ im.thumbnail((900, 900)); im.save(${JSON.stringify(close)})` });
     $("getPdf").onclick = () => save(pdfBytes, `${base} - transfer.pdf`, "application/pdf");
     $("getPng").onclick = () => save(pngBytes, `${base} - transfer.png`, "image/png");
   });
+}
+
+
+// rights checkboxes: the drop zone stays locked until it's ticked
+for (const [box, zone] of [["rightsUp", "picDrop"], ["rightsTr", "scanDrop"]]) {
+  if (!$(box) || !$(zone)) continue;
+  const sync = () => { $(zone).classList.toggle("locked", !$(box).checked); localStorage.setItem("np_" + box, $(box).checked ? "1" : ""); };
+  $(box).checked = !!localStorage.getItem("np_" + box); $(box).onchange = sync; sync();
 }
 
 // ---------------------------------------------------------------- boot

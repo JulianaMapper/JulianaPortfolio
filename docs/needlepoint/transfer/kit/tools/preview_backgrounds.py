@@ -328,7 +328,25 @@ GENERIC = [
     ("Hungarian, tonal dusty blue", {"pattern": "stitch", "stitch": "hungarian", "tonal": DUSTYBLUE}),
 ]
 
-OPTION_SETS = {"candle_crown": CANDLE_CROWN, "buffalo_shirt": BUFFALO_SHIRT, "buffalo_shirt_stitches": BUFFALO_STITCHES, "pumpkin_pie": PUMPKIN_PIE, "little_blue_truck": LITTLE_BLUE_TRUCK,
+# Decorative stitches (12/20, web tool "Want help with a background?"): the lazy, forgiving fills she likes, diagonal
+# and box stitches (no upright stitches: they cover poorly). Each is one thread color, so the printed lines guide the stitch.
+_ds = lambda key, color: {"pattern": "stitch", "stitch": key, "tonal": color}
+DECORATIVE = [
+    ("Plain basketweave, cream (for comparison)", {"pattern": "solid", "color": CREAM}),
+    ("Brick, cream: fast, looks like linen", _ds("brick", CREAM)),
+    ("Mosaic, tan: tiny boxes", _ds("mosaic", TAN)),
+    ("Diagonal mosaic, sage", {"pattern": "diagonal_mosaic", "tonal": SAGE}),
+    ("Cashmere, dusty blue: little slanted blocks", _ds("cashmere", DUSTYBLUE)),
+    ("Scotch boxes, tan", _ds("scotch", TAN)),
+    ("Alternating Scotch, sage: checkerboard texture", _ds("alternating_scotch", SAGE)),
+    ("Hungarian, dusty blue: little diamonds", _ds("hungarian", DUSTYBLUE)),
+    ("Byzantine, sage: ribbon stairs", _ds("byzantine_classic", SAGE)),
+    ("Jacquard, tan: zigzag stairs", _ds("jacquard", TAN)),
+    ("Woven trellis, cream: looks woven", _ds("woven_trellis", CREAM)),
+    ("Smyrna cross, cream: raised bumps", _ds("smyrna_2", CREAM)),
+]
+
+OPTION_SETS = {"decorative": DECORATIVE, "candle_crown": CANDLE_CROWN, "buffalo_shirt": BUFFALO_SHIRT, "buffalo_shirt_stitches": BUFFALO_STITCHES, "pumpkin_pie": PUMPKIN_PIE, "little_blue_truck": LITTLE_BLUE_TRUCK,
                "pink_phone_ttyl": PINK_PHONE, "libby_icon": LIBBY,
                "ndlpt_12mesh": NDLPT, "ndlpt_18mesh": NDLPT,
                "needle": NEEDLE, "needle_stitches": NEEDLE_STITCHES,

@@ -505,7 +505,7 @@ def cmd_review(a):
             w_in, h_in = np.ceil(bw / mesh * 8) / 8, np.ceil(bh / mesh * 8) / 8
         bg_size = {"shape": "oval", "size_in": [float(w_in), float(h_in)], "offset": [int(v) for v in offset]}
     opts_html = qa / f"{tag}_background_options.html"
-    setname = tag if tag in pb.OPTION_SETS else None
+    setname = a.set if getattr(a, "set", None) else (tag if tag in pb.OPTION_SETS else None)
     pb.render_page(npy, bg_size, float(mesh), tag, opts_html, option_set=setname, current=d.get("background"))
 
     print(f"\nStitch Studio : {html_editor}")
@@ -1003,6 +1003,7 @@ def build_parser():
     p.add_argument("design")
     p.add_argument("--mesh", type=int, help="mesh to state the size for (default: design.json)")
     p.add_argument("--bg-size", type=float, help="background size in inches for the options page")
+    p.add_argument("--set", choices=["generic", "decorative"], help="which ideas: patterns (generic) or decorative stitches")
     p.add_argument("--oval", nargs="?", const="fit", default=None,
                    help='show the options as ovals: W,H in inches, or no value = the smallest oval that holds the design')
     p.add_argument("--no-open", action="store_true")
