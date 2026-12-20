@@ -20,13 +20,28 @@ async function boot() {
   say("Unpacking the needlepoint tools…");
   const files = await (await fetch("kit/manifest.json", { cache: "no-cache" })).json();
   let done = 0;
-  await Promise.all(files.map(async (f) => {
-    const r = await fetch("kit/" + f.split("/").map(encodeURIComponent).join("/"), { cache: "no-cache" });
-    if (!r.ok) throw new Error("couldn't load kit/" + f);
-    const b = new Uint8Array(await r.arrayBuffer());
-    py.FS.mkdirTree("/kit/" + f.split("/").slice(0, -1).join("/"));
-    py.FS.writeFile("/kit/" + f, b);
-    if (++done % 20 === 0) say(`Unpacking the needlepoint tools… ${done}/${files.length}`);
+  const getFile = async (f) => {                    // a few tries each: a blip (or a site update mid-load) shouldn't stop everything
+    const url = "kit/" + f.split("/").map(encodeURIComponent).join("/");
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const r = await fetch(attempt === 1 ? url : `${url}?retry=${attempt}-${Date.now()}`, { cache: "no-cache" });
+        if (r.ok) return new Uint8Array(await r.arrayBuffer());
+        if (attempt >= 4) throw new Error(`couldn't load kit/${f} (the site answered ${r.status})`);
+      } catch (e) {
+        if (attempt >= 4) throw new Error(`couldn't load kit/${f}: ${e.message}. Check the internet connection and reload the page.`);
+      }
+      await new Promise((res) => setTimeout(res, 600 * attempt));
+    }
+  };
+  const queue = files.slice();
+  await Promise.all(Array.from({ length: 8 }, async () => {   // 8 at a time
+    while (queue.length) {
+      const f = queue.shift();
+      const b = await getFile(f);
+      py.FS.mkdirTree("/kit/" + f.split("/").slice(0, -1).join("/"));
+      py.FS.writeFile("/kit/" + f, b);
+      if (++done % 10 === 0) say(`Unpacking the needlepoint tools… ${done}/${files.length}`);
+    }
   }));
   for (const pkg of ["/kit/tools", "/kit/tools/threads"]) {      // package markers (empty; not served by GitHub Pages)
     py.FS.mkdirTree(pkg); try { py.FS.stat(pkg + "/__init__.py"); } catch { py.FS.writeFile(pkg + "/__init__.py", ""); }
