@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23376E5A'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia,serif'%20font-size='40'%20font-weight='700'%20fill='%23F7F5F0'%20text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Needlepoint tools | Juliana McMillan-Wilhoit</title>
+  <meta name="description" content="Free needlepoint tools: turn a picture or a Stitchly chart into a sublimation transfer that lines up hole for hole with your own scanned canvas." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://julianamapper.com/needlepoint/" />
+  <meta property="og:title" content="Needlepoint tools" />
+  <meta property="og:description" content="Picture or Stitchly chart in, print-ready sublimation transfer out. Free, and it runs in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
+  <style>
+    :root {
+      --ink:       #1C2826;
+      --body:      #4A5A54;
+      --accent:    #376E5A;
+      --light:     #8DB8A0;
+      --ground:    #F7F5F0;
+      --surface:   #FEFEFE;
+      --border:    #E0DDD8;
+      --hover:     #2D5A49;
+      --err-bg:    #fdeeee;
+      --err-ink:   #721c24;
+      --err-line:  #dc3545;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--ink);
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+      line-height: 1.6;
+      padding-top: 58px;
+      overflow-x: hidden;
+    }
+
+    /* ── Header (shared chrome) ── */
+    .header-band {
+      background: #1C2826; padding: 0 2.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      height: 58px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    }
+    .header-name {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700; font-size: 1.125rem;
+      color: #F7F5F0; letter-spacing: -0.01em; text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-link {
+      color: rgba(247,245,240,0.65); text-decoration: none;
+      font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.2s ease;
+    }
+    .nav-link:hover { color: #F7F5F0; }
+    .nav-link.active { color: #F7F5F0; border-bottom: 1px solid rgba(247,245,240,0.5); padding-bottom: 1px; }
+    .nav-toggle {
+      display: none; background: none; border: none; cursor: pointer;
+      color: #F7F5F0; font-size: 1.5rem; padding: 0.25rem; line-height: 1;
+    }
+    .header-band a:focus-visible, .header-band button:focus-visible,
+    .site-footer a:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; border-radius: 4px; }
+
+    /* ── Footer (shared chrome) ── */
+    .site-footer { background: #1C2826; padding: 3.5rem 2.5rem 2rem; }
+    .footer-inner {
+      max-width: 960px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem; align-items: start;
+      padding-bottom: 2.5rem; border-bottom: 1px solid rgba(247,245,240,0.12);
+    }
+    @media (max-width: 640px) { .footer-inner { grid-template-columns: 1fr; gap: 1.5rem; } }
+    .footer-brand { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1.125rem; font-weight: 700; color: #F7F5F0; margin-bottom: 0.4rem; }
+    .footer-brand-sub { font-size: 0.8rem; color: rgba(247,245,240,0.6); font-weight: 400; line-height: 1.6; }
+    .footer-nav-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(247,245,240,0.6); margin-bottom: 0.75rem; }
+    .footer-nav-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.25rem; }
+    .footer-nav-link { color: rgba(247,245,240,0.7); text-decoration: none; font-size: 0.875rem; font-weight: 400; transition: color 0.2s ease; }
+    .footer-nav-link:hover { color: #F7F5F0; }
+    .footer-contact-link { display: block; color: rgba(247,245,240,0.7); text-decoration: none; font-size: 0.875rem; font-weight: 400; margin-bottom: 0.5rem; transition: color 0.2s ease; }
+    .footer-contact-link:hover { color: #F7F5F0; }
+    .footer-tagline-row { max-width: 960px; margin: 2rem auto 0; text-align: center; }
+    .footer-tagline { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1rem; font-style: italic; color: rgba(247,245,240,0.5); }
+
+    @media (max-width: 720px) {
+      .header-band { padding: 0 1.25rem; }
+      .nav-toggle { display: block; }
+      .nav-links {
+        display: none;
+        position: fixed; top: 58px; left: 0; right: 0;
+        background: #1C2826; flex-direction: column; align-items: flex-start;
+        gap: 0; padding: 0.5rem 1.25rem 1.25rem;
+        border-bottom: 1px solid rgba(254,254,254,0.15);
+      }
+      .nav-links.open { display: flex; }
+      .nav-link { font-size: 0.85rem; padding: 0.7rem 0; width: 100%; }
+      .site-footer { padding: 3rem 1rem 2rem; }
+    }
+
+    /* ── Hero ── */
+    .page-hero {
+      background: var(--ink);
+      padding: 2.5rem 1rem 2rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .page-hero-inner { max-width: 860px; margin: 0 auto; }
+    @media (min-width: 1000px) { .page-hero-inner { max-width: 960px; } }
+    @media (min-width: 720px) { .page-hero { padding-left: 0; padding-right: 0; } .page-hero-inner { padding: 0 2.5rem; } }
+    .hero-eyebrow {
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--light); margin-bottom: 0.75rem;
+    }
+    .page-hero h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.75rem, 4.5vw, 2.4rem);
+      font-weight: 700; color: var(--surface);
+      letter-spacing: -0.03em; line-height: 1.12; margin: 0 0 1rem 0; text-wrap: balance;
+    }
+    .page-hero p { font-size: 1.05rem; color: rgba(255,255,255,0.75); line-height: 1.7; margin: 0; max-width: 640px; }
+    main { max-width: 960px; margin: 0 auto; padding: 2.5rem 1rem 3.5rem; }
+    @media (min-width: 720px) { main { padding: 2.5rem 2.5rem 3.5rem; } }
+    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .tool { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;
+            display: flex; flex-direction: column; gap: .6rem; text-decoration: none; color: inherit;
+            box-shadow: 0 1px 3px rgba(28,40,38,.05); transition: border-color .2s, box-shadow .2s; }
+    a.tool:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(28,40,38,.08); }
+    a.tool:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }
+    .tool i { font-size: 1.8rem; color: var(--accent); }
+    .tool h2 { font-family: Fraunces, Georgia, serif; font-size: 1.35rem; margin: 0; color: var(--ink); }
+    .tool p { margin: 0; color: var(--body); }
+    .tool .go { margin-top: auto; padding-top: .5rem; font-weight: 600; color: var(--accent); }
+    .tool.soon { background: transparent; border-style: dashed; }
+    .tool.soon .go { color: var(--body); }
+    .badge { display: inline-block; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+             background: #E8F1EC; color: var(--hover); border-radius: 999px; padding: .15rem .6rem; width: fit-content; }
+    .how { margin-top: 2.5rem; }
+    .how h2 { font-family: Fraunces, Georgia, serif; font-size: 1.35rem; color: var(--ink); margin: 0 0 .75rem; }
+    .how ol { margin: 0; padding-left: 1.25rem; color: var(--body); }
+    .how li { margin-bottom: .4rem; }
+  </style>
+</head>
+<body>
+
+  <header class="header-band" role="banner">
+    <div style="display:flex;align-items:baseline;">
+      <a href="../index.html" class="header-name">Juliana McMillan-Wilhoit</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav" onclick="const n=document.getElementById('main-nav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);">&#9776;</button>
+    <nav class="nav-links" id="main-nav" aria-label="Main navigation">
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="../work.html" class="nav-link">Work</a>
+      <a href="../thinking.html" class="nav-link">How I Think</a>
+      <a href="../about.html" class="nav-link">About</a>
+      <a href="../tools.html" class="nav-link">Tools</a>
+      <a href="mailto:juliana@fandtlabs.com" class="nav-link" style="color:rgba(254,254,254,0.9);border:1px solid rgba(254,254,254,0.3);padding:0.3rem 0.75rem;border-radius:6px;">Contact</a>
+      <a href="../Juliana_McMillan-Wilhoit_Resume.pdf" download class="nav-link" style="color:rgba(254,254,254,0.9);background:rgba(254,254,254,0.1);padding:0.3rem 0.75rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.35rem;"><i class="ti ti-download" style="font-size:0.9rem;" aria-hidden="true"></i>Resume</a>
+    </nav>
+  </header>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <div class="hero-eyebrow">Needlepoint</div>
+      <h1>Needlepoint tools</h1>
+      <p>Print your design straight onto a blank needlepoint canvas, lined up with the actual holes, so every color lands on its stitch. Free, and everything runs in your browser. Nothing is uploaded.</p>
+    </div>
+  </section>
+
+  <main>
+    <div class="tools">
+      <a class="tool" href="transfer/">
+        <i class="ti ti-printer" aria-hidden="true"></i>
+        <span class="badge">Ready to use</span>
+        <h2>Transfer maker</h2>
+        <p>Bring a picture or a finished Stitchly chart, plus a 600 DPI scan of your taped blank canvas. You get a mirrored print file for sublimation transfer paper, with targets that line it up hole for hole.</p>
+        <span class="go">Open the transfer maker →</span>
+      </a>
+      <div class="tool soon">
+        <i class="ti ti-grid-dots" aria-hidden="true"></i>
+        <span class="badge">Coming soon</span>
+        <h2>Pattern maker</h2>
+        <p>Turn a picture into a clean stitch chart: fix broken diagonal lines, combine look-alike colors, smooth jagged edges, then download it as a Stitchly file.</p>
+        <span class="go">In the works</span>
+      </div>
+    </div>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <ol>
+        <li>Make your chart: from a picture, or bring one you made in Stitchly.</li>
+        <li>Tape your blank canvas and mark four pin-pricks, then scan it at 600 DPI on a black sheet.</li>
+        <li>The transfer maker paints your chart onto that scan, so it fits your canvas exactly.</li>
+        <li>Print on sublimation paper, line up the targets with your pin-pricks, and press.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Juliana McMillan-Wilhoit</div>
+        <div class="footer-brand-sub">Chief Product Officer &amp; Co-Founder, F&amp;T Labs<br />Northern Illinois</div>
+      </div>
+      <div>
+        <div class="footer-nav-label">Pages</div>
+        <div class="footer-nav-links">
+          <a href="../index.html" class="footer-nav-link">Home</a>
+          <a href="../work.html" class="footer-nav-link">Work</a>
+          <a href="../thinking.html" class="footer-nav-link">How I Think</a>
+          <a href="../about.html" class="footer-nav-link">About</a>
+          <a href="../references.html" class="footer-nav-link">References</a>
+          <a href="../tools.html" class="footer-nav-link">Tools</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-nav-label">Get in touch</div>
+        <a href="mailto:juliana@fandtlabs.com" class="footer-contact-link">Get in touch →</a>
+        <a href="https://linkedin.com/in/julianamapper" target="_blank" rel="noopener noreferrer" class="footer-contact-link">LinkedIn → julianamapper</a>
+      </div>
+    </div>
+    <div class="footer-tagline-row">
+      <div class="footer-tagline">Free tools for needlepoint makers. Everything runs in your browser.</div>
+    </div>
+  </footer>
+
+</body>
+</html>
