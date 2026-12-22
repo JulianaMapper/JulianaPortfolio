@@ -97,6 +97,7 @@ a.huge,button.huge{display:block;text-align:center;padding:22px 28px;border-radi
 .example{margin:12px 0 0}.example img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .blackpaper{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:10px;background:#1d1f1e;color:#fff;margin:0 0 14px}
 .blackpaper b{font-size:18px}
+.beta{display:inline-block;vertical-align:middle;margin-left:.45em;font:700 14px/1 "DM Sans","Segoe UI",sans-serif;letter-spacing:.08em;background:#F2A93B;color:#1C2826;border-radius:999px;padding:6px 11px}
 
 /* site skin */
 :root{color-scheme:light;--bg:#F7F5F0;--panel:#FEFEFE;--line:#E0DDD8;--ink:#1C2826;--soft:#4A5A54;
@@ -130,7 +131,7 @@ header.hero{background:#1C2826}
   </nav>
 </header>
 <header class="hero"><div class="in">
-  <div><h1>Needlepoint transfer maker</h1>
+  <div><h1>Needlepoint transfer maker <span class="beta">BETA</span></h1>
   <p>Picture in, print file out. Your design is painted onto your own scanned canvas, so every color lands on its stitch.</p></div>
   <div id="status" aria-live="polite">Starting…</div>
 </div></header>
@@ -232,7 +233,7 @@ header.hero{background:#1C2826}
 
 <div id="busy" role="status"><div class="spin"></div><div id="busyText">Working…</div></div>
 
-<script src="app.js?v=1797796685"></script>
+<script src="app.js?v=1797969699"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
