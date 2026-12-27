@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23376E5A'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia,serif'%20font-size='40'%20font-weight='700'%20fill='%23F7F5F0'%20text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rito Reviews | Juliana McMillan-Wilhoit</title>
+  <meta name="description" content="Yarns and threads from Rito, reviewed for needlepoint by Juliana McMillan-Wilhoit. Episode 1: sock wool, 9.8 out of 10." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://julianamapper.com/needlepoint/rito/" />
+  <meta property="og:title" content="Rito Reviews" />
+  <meta property="og:description" content="A big box of yarn and threads from Rito, reviewed for needlepoint." />
+  <meta property="og:image" content="https://julianamapper.com/needlepoint/rito/img/og-rito.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://julianamapper.com/needlepoint/rito/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
+  <style>
+    :root {
+      --ink:       #1C2826;
+      --body:      #4A5A54;
+      --accent:    #376E5A;
+      --light:     #8DB8A0;
+      --ground:    #F7F5F0;
+      --surface:   #FEFEFE;
+      --border:    #E0DDD8;
+      --hover:     #2D5A49;
+      --err-bg:    #fdeeee;
+      --err-ink:   #721c24;
+      --err-line:  #dc3545;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--ink);
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+      line-height: 1.6;
+      padding-top: 58px;
+      overflow-x: hidden;
+    }
+
+    /* ── Header (shared chrome) ── */
+    .header-band {
+      background: #1C2826; padding: 0 2.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      height: 58px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    }
+    .header-name {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700; font-size: 1.125rem;
+      color: #F7F5F0; letter-spacing: -0.01em; text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-link {
+      color: rgba(247,245,240,0.65); text-decoration: none;
+      font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.2s ease;
+    }
+    .nav-link:hover { color: #F7F5F0; }
+    .nav-link.active { color: #F7F5F0; border-bottom: 1px solid rgba(247,245,240,0.5); padding-bottom: 1px; }
+    .nav-toggle {
+      display: none; background: none; border: none; cursor: pointer;
+      color: #F7F5F0; font-size: 1.5rem; padding: 0.25rem; line-height: 1;
+    }
+    .header-band a:focus-visible, .header-band button:focus-visible,
+    .site-footer a:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; border-radius: 4px; }
+
+    /* ── Footer (shared chrome) ── */
+    .site-footer { background: #1C2826; padding: 3.5rem 2.5rem 2rem; }
+    .footer-inner {
+      max-width: 960px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem; align-items: start;
+      padding-bottom: 2.5rem; border-bottom: 1px solid rgba(247,245,240,0.12);
+    }
+    @media (max-width: 640px) { .footer-inner { grid-template-columns: 1fr; gap: 1.5rem; } }
+    .footer-brand { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1.125rem; font-weight: 700; color: #F7F5F0; margin-bottom: 0.4rem; }
+    .footer-brand-sub { font-size: 0.8rem; color: rgba(247,245,240,0.6); font-weight: 400; line-height: 1.6; }
+    .footer-nav-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(247,245,240,0.6); margin-bottom: 0.75rem; }
+    .footer-nav-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.25rem; }
+    .footer-nav-link { color: rgba(247,245,240,0.7); text-decoration: none; font-size: 0.875rem; font-weight: 400; transition: color 0.2s ease; }
+    .footer-nav-link:hover { color: #F7F5F0; }
+    .footer-contact-link { display: block; color: rgba(247,245,240,0.7); text-decoration: none; font-size: 0.875rem; font-weight: 400; margin-bottom: 0.5rem; transition: color 0.2s ease; }
+    .footer-contact-link:hover { color: #F7F5F0; }
+    .footer-tagline-row { max-width: 960px; margin: 2rem auto 0; text-align: center; }
+    .footer-tagline { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1rem; font-style: italic; color: rgba(247,245,240,0.5); }
+
+    @media (max-width: 720px) {
+      .header-band { padding: 0 1.25rem; }
+      .nav-toggle { display: block; }
+      .nav-links {
+        display: none;
+        position: fixed; top: 58px; left: 0; right: 0;
+        background: #1C2826; flex-direction: column; align-items: flex-start;
+        gap: 0; padding: 0.5rem 1.25rem 1.25rem;
+        border-bottom: 1px solid rgba(254,254,254,0.15);
+      }
+      .nav-links.open { display: flex; }
+      .nav-link { font-size: 0.85rem; padding: 0.7rem 0; width: 100%; }
+      .site-footer { padding: 3rem 1rem 2rem; }
+    }
+
+    /* ── Hero ── */
+    .page-hero {
+      background: var(--ink);
+      padding: 2.5rem 1rem 2rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .page-hero-inner { max-width: 860px; margin: 0 auto; }
+    @media (min-width: 1000px) { .page-hero-inner { max-width: 960px; } }
+    @media (min-width: 720px) { .page-hero { padding-left: 0; padding-right: 0; } .page-hero-inner { padding: 0 2.5rem; } }
+    .hero-eyebrow {
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--light); margin-bottom: 0.75rem;
+    }
+    .page-hero h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.75rem, 4.5vw, 2.4rem);
+      font-weight: 700; color: var(--surface);
+      letter-spacing: -0.03em; line-height: 1.12; margin: 0 0 1rem 0; text-wrap: balance;
+    }
+    .page-hero p { font-size: 1.05rem; color: rgba(255,255,255,0.75); line-height: 1.7; margin: 0; max-width: 640px; }
+    main { max-width: 960px; margin: 0 auto; padding: 2.5rem 1rem 3.5rem; }
+    @media (min-width: 720px) { main { padding: 2.5rem 2.5rem 3.5rem; } }
+    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .tool { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;
+            display: flex; flex-direction: column; gap: .6rem; text-decoration: none; color: inherit;
+            box-shadow: 0 1px 3px rgba(28,40,38,.05); transition: border-color .2s, box-shadow .2s; }
+    a.tool:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(28,40,38,.08); }
+    a.tool:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }
+    .tool i { font-size: 1.8rem; color: var(--accent); }
+    .tool h2 { font-family: Fraunces, Georgia, serif; font-size: 1.35rem; margin: 0; color: var(--ink); }
+    .tool p { margin: 0; color: var(--body); }
+    .tool .go { margin-top: auto; padding-top: .5rem; font-weight: 600; color: var(--accent); }
+    .tool.soon { background: transparent; border-style: dashed; }
+    .tool.soon .go { color: var(--body); }
+    .badge { display: inline-block; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+             background: #E8F1EC; color: var(--hover); border-radius: 999px; padding: .15rem .6rem; width: fit-content; }
+    .how { margin-top: 2.5rem; }
+    .how h2 { font-family: Fraunces, Georgia, serif; font-size: 1.35rem; color: var(--ink); margin: 0 0 .75rem; }
+    .how ol { margin: 0; padding-left: 1.25rem; color: var(--body); }
+    .how li { margin-bottom: .4rem; }
+  .beta{display:inline-block;vertical-align:middle;margin-left:.45em;font:700 14px/1 "DM Sans","Segoe UI",sans-serif;letter-spacing:.08em;background:#F2A93B;color:#1C2826;border-radius:999px;padding:6px 11px}
+
+    [id^=episode] { scroll-margin-top: 80px; }
+    .page-hero a { color: var(--light); }
+    h2.sec { font-family: Fraunces, Georgia, serif; font-size: 1.6rem; line-height: 1.2; color: var(--ink); margin: 0 0 .6rem; }
+    .feature { display: grid; grid-template-columns: 280px 1fr; gap: 2.5rem; align-items: center; }
+    .video { position: relative; display: block; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(28,40,38,.14); }
+    .video img { display: block; width: 100%; height: auto; aspect-ratio: 9/14; object-fit: cover; }
+    .video .play { position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; border-radius: 50%; background: rgba(28,40,38,.85); color: #fff; display: grid; place-items: center; font-size: 1.9rem; }
+    .video:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .feature p { color: var(--body); margin: 0 0 1rem; max-width: 34rem; }
+    .date { font-size: .85rem; font-weight: 600; color: var(--accent); margin: 0 0 .4rem !important; }
+    .btn { display: inline-flex; align-items: center; gap: .5rem; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; padding: .7rem 1.2rem; border-radius: 8px; }
+    .btn:hover { background: var(--hover); }
+    .box { margin-top: 3.5rem; }
+    .box > p { color: var(--body); margin: 0 0 1.5rem; max-width: 40rem; }
+    .yarn { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; padding: 1.75rem 0; border-top: 1px solid var(--border); }
+    .yarn img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; margin-bottom: .9rem; }
+    .yarn h3 { font-family: Fraunces, Georgia, serif; font-size: 1.2rem; line-height: 1.25; margin: 0 0 .3rem; color: var(--ink); }
+    .yarn p { margin: 0; color: var(--body); font-size: .95rem; }
+    .yarn .status { margin-top: .4rem; font-size: .9rem; }
+    .yarn .on { font-weight: 600; color: var(--accent); }
+    .yarn .no { font-weight: 600; color: var(--err-ink); }
+    .chips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .6rem 1rem; align-content: start; }
+    .chips li { display: flex; align-items: center; gap: .6rem; font-size: .92rem; line-height: 1.3; color: var(--ink); }
+    .chip { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(28,40,38,.18); }
+    .box .note { font-size: .9rem; margin: 1.5rem 0 0; }
+    @media (max-width: 720px) {
+      .feature { grid-template-columns: 1fr; gap: 1.5rem; }
+      .video { max-width: 300px; }
+      .yarn { grid-template-columns: 1fr; gap: 1.1rem; }
+      .yarn img { max-width: 300px; }
+      .chips { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+    }
+    .reviews { margin-bottom: 3.5rem; }
+    .score { border-collapse: collapse; margin: 0 0 1.2rem; font-size: .98rem; color: var(--ink); }
+    .score th { text-align: left; font-weight: 500; padding: .35rem 2rem .35rem 0; }
+    .score td { text-align: right; font-weight: 700; padding: .35rem 0; }
+    .score tr + tr > * { border-top: 1px solid var(--border); }
+    .score .tot > * { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .links { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; }
+    .links a:not(.btn), .status a { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+
+  <header class="header-band" role="banner">
+    <div style="display:flex;align-items:baseline;">
+      <a href="../../index.html" class="header-name">Juliana McMillan-Wilhoit</a>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav" onclick="const n=document.getElementById('main-nav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);">&#9776;</button>
+    <nav class="nav-links" id="main-nav" aria-label="Main navigation">
+      <a href="../../index.html" class="nav-link">Home</a>
+      <a href="../../work.html" class="nav-link">Work</a>
+      <a href="../../thinking.html" class="nav-link">How I Think</a>
+      <a href="../../about.html" class="nav-link">About</a>
+      <a href="../../tools.html" class="nav-link">Tools</a>
+      <a href="mailto:juliana@fandtlabs.com" class="nav-link" style="color:rgba(254,254,254,0.9);border:1px solid rgba(254,254,254,0.3);padding:0.3rem 0.75rem;border-radius:6px;">Contact</a>
+      <a href="../../Juliana_McMillan-Wilhoit_Resume.pdf" download class="nav-link" style="color:rgba(254,254,254,0.9);background:rgba(254,254,254,0.1);padding:0.3rem 0.75rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.35rem;"><i class="ti ti-download" style="font-size:0.9rem;" aria-hidden="true"></i>Resume</a>
+    </nav>
+  </header>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <div class="hero-eyebrow">Needlepoint</div>
+      <h1>Rito Reviews</h1>
+      <p>I have a big box of yarn and threads from <a href="https://rito.com/" target="_blank" rel="noopener noreferrer">Rito</a>, and I'm going to try them all for needlepoint. I'll post what I think of each one here.</p>
+    </div>
+  </section>
+
+  <main>
+    <!-- Reviews: newest first. Add each episode here once it is live on TikTok. -->
+    <section class="reviews" id="reviews">
+      <div class="feature" id="episode-1">
+        <a class="video" href="https://www.tiktok.com/@mappergal/video/7723845095933644046" target="_blank" rel="noopener noreferrer" aria-label="Watch episode 1, sock wool, on TikTok">
+          <img src="img/episode-1.jpg" alt="" width="720" height="1280">
+          <span class="play" aria-hidden="true"><i class="ti ti-player-play-filled"></i></span>
+        </a>
+        <div>
+          <p class="date">Episode 1 · December 26, 2026</p>
+          <h2 class="sec">Creativ Company sock wool</h2>
+          <p>$3.60 for 219 yards, about 1.6¢ a yard. 75% wool, in 10 colors. It stitched beautifully on 13 mesh, and it's definitely a buy again for me. For long stitch, I'd want something with a little more coverage.</p>
+          <table class="score">
+            <caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Scores out of 10</caption>
+            <tr><th scope="row">Coverage</th><td>10</td></tr>
+            <tr><th scope="row">Stitchability</th><td>10</td></tr>
+            <tr><th scope="row">Affordability</th><td>9</td></tr>
+            <tr class="tot"><th scope="row">Final score</th><td>9.8</td></tr>
+          </table>
+          <div class="links"><a class="btn" href="https://www.tiktok.com/@mappergal/video/7723845095933644046" target="_blank" rel="noopener noreferrer"><i class="ti ti-brand-tiktok" aria-hidden="true"></i>Watch on TikTok</a>
+          <a href="https://rito.com/3835-creativ-company-sock-yarn?variant=53754" target="_blank" rel="noopener noreferrer">See the yarn at Rito</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <a class="video" href="https://www.tiktok.com/@mappergal/video/7723428422382259470" target="_blank" rel="noopener noreferrer" aria-label="Watch the unboxing on TikTok">
+        <img src="img/video.jpg" alt="" width="720" height="1280">
+        <span class="play" aria-hidden="true"><i class="ti ti-player-play-filled"></i></span>
+      </a>
+      <div>
+        <p class="date">December 25, 2026</p>
+        <h2 class="sec">The box is here</h2>
+        <p>My best friend wanted to support me and my needlepoint, so for Christmas we worked together through the Rito site and got a bunch of yarn and threads. Can't wait to try them!</p>
+        <a class="btn" href="https://www.tiktok.com/@mappergal/video/7723428422382259470" target="_blank" rel="noopener noreferrer"><i class="ti ti-brand-tiktok" aria-hidden="true"></i>Watch on TikTok</a>
+      </div>
+    </section>
+
+    <section class="box">
+      <h2 class="sec">My full shopping list</h2>
+      <p>17 yarns, 89 balls, one of each color. Most of them aren't made for needlepoint. I'm stitching on 13 mesh, and I'll add a review to each yarn as I try it.</p>
+      <div class="yarns">
+        <article class="yarn">
+          <div class="info"><img src="img/lurex.jpg" alt="Gold, blue, red and silver balls of Lammy Lurex" width="800" height="600" loading="lazy"><h3>Lammy Lurex</h3><p>10 colors · $3.80 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#6c181c"></span>13 Red</li><li><span class="chip" style="background:#ceb375"></span>02 Gold</li><li><span class="chip" style="background:#a3b05f"></span>07 Light Green</li><li><span class="chip" style="background:#3b8b5d"></span>08 Green</li><li><span class="chip" style="background:#3a55aa"></span>06 Royal Blue</li><li><span class="chip" style="background:#a92b87"></span>10 Pink</li><li><span class="chip" style="background:#a03e61"></span>11 Dark Rose</li><li><span class="chip" style="background:#dedfe4"></span>21 White</li><li><span class="chip" style="background:#c7c6c6"></span>01 Silver</li><li><span class="chip" style="background:#2d2a2a"></span>17 Black</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><img src="img/safran.jpg" alt="A teal ball of DROPS Safran" width="800" height="600" loading="lazy"><h3>DROPS Safran</h3><p>29 colors · $1.25 a ball</p><p class="status on">Already loving 04 Green</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#f6d4dc"></span>77 Light Rose</li><li><span class="chip" style="background:#fba0b2"></span>02 Medium Pink</li><li><span class="chip" style="background:#b73049"></span>20 Rust</li><li><span class="chip" style="background:#df1638"></span>19 Red</li><li><span class="chip" style="background:#fb606e"></span>13 Raspberry</li><li><span class="chip" style="background:#d39297"></span>57 Mauve</li><li><span class="chip" style="background:#e2796d"></span>59 Red Clay</li><li><span class="chip" style="background:#fcafa5"></span>12 Peach</li><li><span class="chip" style="background:#ec8b41"></span>67 Pumpkin</li><li><span class="chip" style="background:#eeb34a"></span>66 Mustard</li><li><span class="chip" style="background:#f0da96"></span>62 Lemon</li><li><span class="chip" style="background:#a2a47a"></span>60 Moss Green</li><li><span class="chip" style="background:#cbd461"></span>31 Lime</li><li><span class="chip" style="background:#507445"></span>78 Forest Green</li><li><span class="chip" style="background:#8ebca0"></span>04 Green</li><li><span class="chip" style="background:#d7e4e3"></span>50 Light Ice Blue</li><li><span class="chip" style="background:#03b1d6"></span>30 Turquoise</li><li><span class="chip" style="background:#0386af"></span>51 Petrol</li><li><span class="chip" style="background:#ccdae7"></span>76 Powder Blue</li><li><span class="chip" style="background:#6d8ab9"></span>06 Denim Blue</li><li><span class="chip" style="background:#2b3d64"></span>09 Navy Blue</li><li><span class="chip" style="background:#3d67c8"></span>73 Cobalt Blue</li><li><span class="chip" style="background:#b8badc"></span>05 Light Blue Purple</li><li><span class="chip" style="background:#dccae2"></span>70 Sweet Orchid</li><li><span class="chip" style="background:#c03272"></span>15 Dark Heather</li><li><span class="chip" style="background:#f465a5"></span>75 Magenta</li><li><span class="chip" style="background:#ce90ab"></span>58 Amethyst</li><li><span class="chip" style="background:#e9e4e1"></span>72 Chalk</li><li><span class="chip" style="background:#a98067"></span>22 Light Brown</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Hjertegarn Organic Trio</h3><p>6 colors · $4.70 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#6c242c"></span>5016 Bordeaux</li><li><span class="chip" style="background:#ab4235"></span>5017 Terracotta</li><li><span class="chip" style="background:#c88469"></span>5024 Light Salmon</li><li><span class="chip" style="background:#38578b"></span>5004 Blue Grey</li><li><span class="chip" style="background:#7b729c"></span>5029 Light Purple</li><li><span class="chip" style="background:#858587"></span>5013 Light Grey</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><img src="img/lana-grossa.jpg" alt="A shiny red ball of Lana Grossa Brillino" width="800" height="600" loading="lazy"><h3>Lana Grossa Brillino</h3><p>6 colors · $3.55 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#89373e"></span>No. 49 Dark red</li><li><span class="chip" style="background:#782325"></span>No. 17</li><li><span class="chip" style="background:#49592b"></span>No. 51 Green</li><li><span class="chip" style="background:#b41347"></span>No. 48 Terracotta</li><li><span class="chip" style="background:#ab832c"></span>No. 3</li><li><span class="chip" style="background:#5d605e"></span>No. 6</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><img src="img/hjertegarn.jpg" alt="A mint ball of Hjertegarn cotton" width="800" height="600" loading="lazy"><h3>Hjertegarn Cotton nr. 8</h3><p>3 colors · $2.05 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#a51a1a"></span>4500 Red</li><li><span class="chip" style="background:#059d9a"></span>744 Mint</li><li><span class="chip" style="background:#b46f8e"></span>520 Violet</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Lammy Cotton 8/4</h3><p>3 colors · $2.69 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#d35c52"></span>720 Coral</li><li><span class="chip" style="background:#3eb982"></span>370 Bright Green</li><li><span class="chip" style="background:#b79bca"></span>740 Pastel Purple</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Shamrock 100% Cotton 8/4</h3><p>3 colors · $1.25 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#81ccbd"></span>16 Light Mint</li><li><span class="chip" style="background:#71c6e1"></span>11 Dusty Light Turquoise</li><li><span class="chip" style="background:#fa4c78"></span>20 Dark Cerise</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Infinity Hearts Rose 8/4</h3><p>3 colors · $1.69 to $2.19 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#f5819d"></span>33 Pink</li><li><span class="chip" style="background:#a580cc"></span>69 Purple</li><li><span class="chip" style="background:#9d5496"></span>65 Heather</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Viking Garn Bambino</h3><p>1 color · $2.55 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#0a7b47"></span>435 Apple Green</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Hjertegarn Diamond Cotton</h3><p>2 colors · $3.39 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#668785"></span>706 Sea Green</li><li><span class="chip" style="background:#56406f"></span>5244 Dark Purple</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Scheepjes Sunkissed</h3><p>3 colors · $3.00 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#b07ba8"></span>21 Ultra Violet</li><li><span class="chip" style="background:#de6489"></span>20 Beach Hut Pink</li><li><span class="chip" style="background:linear-gradient(135deg,#f3dc68,#dbbe4d,#f3dc68)"></span>Print 15 Moonday Sun</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><img src="img/sock-wool.jpg" alt="A red, orange and yellow ball of sock wool" width="800" height="600" loading="lazy"><h3>Creativ Company Sock Yarn</h3><p>2 colors · $3.60 a ball</p><p class="status on"><a href="#episode-1">Reviewed: 9.8 out of 10</a></p></div>
+          <ul class="chips"><li><span class="chip" style="background:#59798d"></span>Petrol</li><li><span class="chip" style="background:linear-gradient(135deg,#c8202e,#f0642a,#f5b225,#d0206a)"></span>Assorted colors</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>DROPS Fabel</h3><p>4 colors · $2.45 to $2.70 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:linear-gradient(135deg,#04363b,#046066,#0a8c8c)"></span>Long Print 918 Emerald City</li><li><span class="chip" style="background:linear-gradient(135deg,#c2386e,#b5c43c,#2e2a4e,#e8a07a,#a8b8c8)"></span>Print 901 Candy</li><li><span class="chip" style="background:radial-gradient(circle at 28% 30%,#e23c82 0 9%,transparent 10%),radial-gradient(circle at 70% 22%,#1ea0a5 0 9%,transparent 10%),radial-gradient(circle at 40% 72%,#f0d250 0 9%,transparent 10%),radial-gradient(circle at 78% 66%,#784696 0 9%,transparent 10%),#f6f0e4"></span>Print 925 Berries and Cream</li><li><span class="chip" style="background:linear-gradient(135deg,#1e5f46,#8cbe32,#d7be5a,#232850,#b4c3b9)"></span>Print 542 Green</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>DROPS Kid-Silk</h3><p>1 color · $5.00 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#966742"></span>51 Toffee</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Lammy Soft Sensation</h3><p>1 color · $2.05 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#34466e"></span>890 Dark Blue</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><img src="img/catona.jpg" alt="A small bright green ball of Scheepjes Catona" width="800" height="600" loading="lazy"><h3>Scheepjes Catona</h3><p>9 colors · $0.89 for a 10 g mini, $2.65 for a full ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#f86025"></span>603 Neon Orange (mini)</li><li><span class="chip" style="background:#f4f239"></span>601 Neon Yellow (mini)</li><li><span class="chip" style="background:#87884d"></span>395 Willow</li><li><span class="chip" style="background:#2dd64f"></span>602 Neon Green (mini)</li><li><span class="chip" style="background:#31504e"></span>244 Spruce (mini)</li><li><span class="chip" style="background:#2f5b62"></span>391 Deep Ocean Green</li><li><span class="chip" style="background:#765b8c"></span>113 Delphinium (mini)</li><li><span class="chip" style="background:#e53476"></span>604 Neon Pink (mini)</li><li><span class="chip" style="background:#c77120"></span>383 Ginger Gold (mini)</li></ul>
+        </article>
+        <article class="yarn">
+          <div class="info"><h3>Järbo Lady</h3><p>3 colors · $1.45 a ball</p><p class="status ">Review to come</p></div>
+          <ul class="chips"><li><span class="chip" style="background:#8db6db"></span>44226 Light Blue</li><li><span class="chip" style="background:#713673"></span>44221 Mauve Orchid</li><li><span class="chip" style="background:#e8bf1a"></span>44211 Yellow</li></ul>
+        </article>
+      </div>
+      <p class="note">Prices are per ball from November 2026, so they may have changed. Color swatches are approximate.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Juliana McMillan-Wilhoit</div>
+        <div class="footer-brand-sub">Chief Product Officer &amp; Co-Founder, F&amp;T Labs<br />Northern Illinois</div>
+      </div>
+      <div>
+        <div class="footer-nav-label">Pages</div>
+        <div class="footer-nav-links">
+          <a href="../../index.html" class="footer-nav-link">Home</a>
+          <a href="../../work.html" class="footer-nav-link">Work</a>
+          <a href="../../thinking.html" class="footer-nav-link">How I Think</a>
+          <a href="../../about.html" class="footer-nav-link">About</a>
+          <a href="../../references.html" class="footer-nav-link">References</a>
+          <a href="../../tools.html" class="footer-nav-link">Tools</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-nav-label">Get in touch</div>
+        <a href="mailto:juliana@fandtlabs.com" class="footer-contact-link">Get in touch →</a>
+        <a href="https://linkedin.com/in/julianamapper" target="_blank" rel="noopener noreferrer" class="footer-contact-link">LinkedIn → julianamapper</a>
+      </div>
+    </div>
+    <div class="footer-tagline-row">
+      <div class="footer-tagline">Yarn and threads, tried on needlepoint canvas.</div>
+    </div>
+  </footer>
+
+</body>
+</html>
