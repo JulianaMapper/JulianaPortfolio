@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://julianamapper.com/needlepoint/transfer/" />
 <meta property="og:title" content="Needlepoint transfer maker" />
 <meta property="og:description" content="Picture in, print file out: your design painted onto your own scanned canvas, so every color lands on its stitch." />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#10171d);--panel:light-dark(#f4f7f9,#18222a);--line:light-dark(#dfe6eb,#2a3843);
@@ -33,7 +33,6 @@ header p{margin:4px 0 0;opacity:.92;max-width:60ch}
 main{max-width:1180px;margin:0 auto;padding:20px 16px 80px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
 main nav ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:6px}
-@media(max-width:820px){main nav ol{grid-template-columns:repeat(5,minmax(0,1fr))}main nav li span{display:none}}
 main nav li{counter-increment:s}
 main nav button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
 main nav button::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-weight:600}
@@ -49,19 +48,26 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
 input,select{font:16px Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 input[type=number]{width:120px}
 button.go,label.go{display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:46px;padding:10px 20px;border-radius:10px;border:0;background:var(--blue);color:#fff;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
-button.alt{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Figtree,system-ui,sans-serif;cursor:pointer}
+a.alt{display:inline-block;text-decoration:none}
+button.alt,a.alt{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Figtree,system-ui,sans-serif;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,label.go:focus-within{outline:3px solid var(--pink);outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;background:var(--bg)}
 .drop.over{border-color:var(--blue);background:var(--blue-bg)}
-.drop input{display:none}
+.vh,.drop input[type=file]{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h2:focus{outline:none}
+body.compact header p{display:none}body.compact header{padding-top:12px;padding-bottom:12px}body.compact h1{font-size:clamp(18px,2.2vw,24px)}
+.two-up{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin:12px 0;align-items:start}
+.two-up img{max-height:560px;object-fit:contain}
+.two-up figcaption{font-size:16px;font-weight:600;color:var(--ink);margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .note{background:var(--blue-bg);border-left:4px solid var(--blue);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
 .warn{background:var(--pink-bg);border-left:4px solid var(--pink);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
 .good{background:var(--ok-bg);border-left:4px solid var(--ok);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 figure{margin:0}figure img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
 figcaption{font-size:14px;color:var(--soft);margin-top:6px}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px}
 .opts button{display:block;text-align:left;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.35 Figtree,system-ui,sans-serif;cursor:pointer}
 .opts button.on{border-color:var(--blue);background:var(--blue-bg)}
 .opts img{width:100%;border-radius:8px;display:block;margin-bottom:6px;image-rendering:pixelated}
@@ -92,57 +98,137 @@ label.chip{display:flex;align-items:center;gap:6px}
 .chip.on{border-color:var(--blue);background:var(--blue-bg)}
 .rights{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.45;cursor:pointer}
 .rights input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--blue)}
-.locked{opacity:.45;pointer-events:none}
+.locked{pointer-events:none;border-color:var(--line)!important}.locked .go{opacity:.45}
 a.huge,button.huge{display:block;text-align:center;padding:22px 28px;border-radius:14px;background:var(--blue);color:#fff;font:700 22px Figtree,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
 .example{margin:12px 0 0}.example img{width:100%;border-radius:10px;border:1px solid var(--line)}
 .blackpaper{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:10px;background:#1d1f1e;color:#fff;margin:0 0 14px}
 .blackpaper b{font-size:18px}
+#tOut{scroll-margin-top:78px}
+.howto-box>summary{font:700 18px Figtree,system-ui,sans-serif;color:var(--ink);padding:14px 0;min-height:44px}
+.nextbar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding:12px 0;background:var(--bg);border-top:2px solid var(--line)}
+[hidden]{display:none!important}
+.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:14px 0 18px}
+.methods button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;line-height:1.45;font-family:inherit;cursor:pointer}
+.methods button.on{border-color:var(--blue);background:var(--blue-bg)}
+.methods strong{font-size:18px}.methods small{color:var(--soft);font-size:14px;margin-top:auto}
+.methods em{font-size:12px;font-style:normal;font-weight:600;vertical-align:middle;background:var(--pink-bg);color:var(--pink);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.coffee{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0}
+.coffee a{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;text-decoration:none}
+.coffee a:hover{border-color:var(--blue)}
 .beta{display:inline-block;vertical-align:middle;margin-left:.45em;font:700 14px/1 "DM Sans","Segoe UI",sans-serif;letter-spacing:.08em;background:#F2A93B;color:#1C2826;border-radius:999px;padding:6px 11px}
+@media(max-width:820px){main nav ol{display:flex}main nav li{flex:none}main nav li:has(.on){flex:1}main nav ol{gap:4px}main nav button{padding:4px;justify-content:center}main nav button.on{padding:4px 6px;gap:4px;font-size:14px;white-space:nowrap}
+main nav button.on::before,main nav button.on.done::before{width:auto;height:auto;background:none!important;color:inherit;content:counter(s) "."}
+main nav button:not(.on) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 
 /* site skin */
-:root{color-scheme:light;--bg:#F7F5F0;--panel:#FEFEFE;--line:#E0DDD8;--ink:#1C2826;--soft:#4A5A54;
-  --blue:#376E5A;--blue-bg:#E8F1EC;--pink:#c2185b;--pink-bg:#fdeef3;--ok:#2D5A49;--ok-bg:#e8f1ec}
-body{font-family:"DM Sans","Segoe UI",sans-serif;padding-top:58px}
-h1,h2,h3,.big{font-family:Fraunces,Georgia,serif}
-button.go,label.go,.opts button,input,select,button.alt{font-family:"DM Sans","Segoe UI",sans-serif}
-header.hero{background:#1C2826}
-.header-band{background:#1C2826;padding:0 2.5rem;display:flex;justify-content:space-between;align-items:center;height:58px;position:fixed;top:0;left:0;right:0;z-index:100}
-.header-name{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:1.125rem;color:#F7F5F0;text-decoration:none}
+:root{color-scheme:light;--bg:#F6F0DF;--panel:#FFFDF7;--line:#DDD3B8;--ink:#212C56;--soft:#46507A;
+  --blue:#2459C4;--blue-bg:#E3ECFF;--pink:#C2186A;--pink-bg:#FFE6F0;--ok:#55690A;--ok-bg:#EFF5D3}
+body{font-family:Archivo,"Segoe UI",sans-serif;padding-top:58px}
+h1,h2,h3,.big{font-family:Archivo,"Segoe UI",sans-serif;font-weight:800}
+header.hero h1{font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:-.01em}
+button.go,label.go,.opts button,input,select,button.alt{font-family:Archivo,"Segoe UI",sans-serif}
+header.hero{background:#F6F0DF url(../toile/tile.webp) center/420px;color:#212C56;padding:30px 20px}
+header.hero .in{background:#F6F0DF;border:9px solid #F2458A;border-radius:30px;padding:20px 28px 22px}
+.cup{display:inline-flex;align-items:center;gap:8px;background:#F6F0DF;color:#212C56;font-size:1rem;font-weight:700;text-decoration:none;border-radius:99px;padding:3px 16px 3px 10px;min-height:44px;white-space:nowrap}.cup img{height:30px;width:auto}.cup:hover{background:#FFA6C9}
+.header-name{margin-right:auto}.header-band{gap:1.5rem}
+header.hero *:not(.beta){color:#212C56}
+header.hero .beta{background:#212C56;color:#fff}
+.header-band{background:#212C56;padding:0 2.5rem;display:flex;justify-content:space-between;align-items:center;height:58px;position:fixed;top:0;left:0;right:0;z-index:100}
+.header-name{font-family:Archivo,sans-serif;font-weight:800;font-size:1.125rem;color:#F7F5F0;text-decoration:none}
 .nav-links{display:flex;gap:2rem;align-items:center}
-.nav-link{color:rgba(247,245,240,.65);text-decoration:none;font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.nav-link{color:rgba(247,245,240,.85);text-decoration:none;font-size:1rem;font-weight:500}
 .nav-link:hover{color:#F7F5F0}.nav-link.active{color:#F7F5F0;border-bottom:1px solid rgba(247,245,240,.5)}
 .nav-toggle{display:none;background:none;border:none;cursor:pointer;color:#F7F5F0;font-size:1.5rem}
-.header-band a:focus-visible,.header-band button:focus-visible{outline:3px solid #8DB8A0;outline-offset:3px;border-radius:4px}
-@media(max-width:720px){.header-band{padding:0 1.25rem}.nav-toggle{display:block}
-  .nav-links{display:none;position:fixed;top:58px;left:0;right:0;background:#1C2826;flex-direction:column;align-items:flex-start;gap:0;padding:.5rem 1.25rem 1.25rem}
+.header-band a:focus-visible,.header-band button:focus-visible{outline:3px solid #93B9FF;outline-offset:3px;border-radius:4px}
+@media(max-width:720px){.header-band{padding:0 1.25rem;gap:.6rem}.cup{font-size:0;gap:0;padding:3px 9px}.nav-toggle{order:3}.nav-toggle{display:block}
+  .nav-links{display:none;position:fixed;top:58px;left:0;right:0;background:#212C56;flex-direction:column;align-items:flex-start;gap:0;padding:.5rem 1.25rem 1.25rem}
   .nav-links.open{display:flex}.nav-link{padding:.7rem 0;width:100%}}
+/* the landing page's look: one toile behind everything, bordered panels, orange main buttons */
+body{background:linear-gradient(rgb(250 247 239/.8),rgb(250 247 239/.8)),#F6F0DF url(../toile/tile.webp) top center/540px}
+header.hero{background:none;padding:36px 20px 0}
+header.hero .in{border-width:12px;border-radius:36px;padding:24px 34px 26px}
+header.hero h1{color:#CB1B65 !important;font-size:clamp(22px,3.4vw,42px)}
+main{max-width:1180px;width:calc(100% - 40px);margin:36px auto 60px;background:#F6F0DF;border:12px solid #2F6FE4;border-radius:36px;padding:34px 34px 44px}
+main h2{font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:12px}
+.card{border:3px solid #93B9FF;border-radius:20px;padding:22px}
+main nav button{border:3px solid var(--line);border-radius:14px;font-weight:600}
+main nav button.on{border-color:#2F6FE4;background:#93B9FF}main nav button.on:not(.done)::before{background:#F6F0DF;font-weight:900}
+.drop{border:3px dashed #2F6FE4;border-radius:18px}.drop p{margin-left:auto;margin-right:auto}
+.rights{align-items:center;border:2px solid var(--line)}.rights input{flex:none;min-height:0;width:22px;height:22px;margin:0}
+.note,.warn,.good{border:3px solid;border-radius:16px;padding:12px 18px}.note{border-color:#93B9FF}.warn{border-color:#F2458A}.good{border-color:#7D9A12}
+button.go,label.go,a.huge,button.huge{background:#FF6A2B;color:#212C56;font-weight:700}
+button.go:hover:not(:disabled),label.go:hover,a.huge:hover,button.huge:hover{background:#ff8350}
+button.alt,.coffee a{border:3px solid #212C56;font-weight:600}
+.methods button{border-width:3px}
+/* after step 1 the title shrinks, so the work starts higher */
+body.compact header.hero{padding-top:18px}body.compact header.hero .in{padding:8px 26px;border-width:8px;border-radius:24px;align-items:center}
+body.compact header.hero h1{font-size:clamp(16px,2vw,22px)}body.compact main{margin-top:18px}
+.skip{position:fixed;left:12px;top:-80px;z-index:120;background:#fff;color:#212C56;font-weight:700;padding:14px 20px;border-radius:10px}.skip:focus{top:8px}
+a.go{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border-radius:10px;background:#FF6A2B;color:#212C56;font-weight:700;text-decoration:none}a.go:hover{background:#ff8350}
+.site-foot{background:#212C56;color:#DDE4F7;padding:34px max(20px,calc((100% - 1180px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 40px}
+.site-foot strong{color:#fff}.site-foot nav{display:flex;flex-wrap:wrap;gap:0 26px}.site-foot a{color:#DDE4F7;padding:12px 0;display:inline-block}.site-foot a:hover{color:#fff}
+.site-foot a:focus-visible{outline:3px solid #93B9FF;outline-offset:3px;border-radius:4px}
+main.plain{display:block;max-width:860px}main.plain h2{font-size:clamp(22px,3.4vw,34px)}main.plain h3{margin-top:26px;font-size:21px}main.plain li{margin:8px 0;max-width:68ch}
+main.plain form{display:grid;gap:18px}main.plain textarea{width:100%;font:16px/1.5 Archivo,"Segoe UI",sans-serif;padding:12px;border:1px solid #7C84A3;border-radius:9px;background:#fff;color:#212C56;resize:vertical}
+main.plain select{border-color:#7C84A3}main.plain fieldset{border:0;padding:0;margin:0}main.plain legend{font-weight:600;font-size:15px;padding:0}
+main.plain .pick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;font-size:16px}main.plain .pick input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#2459C4}
+main.plain .soft{color:#46507A}main.plain form p{margin:0}.actions{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:820px){.hero,header.hero{padding:26px 14px 0}header.hero .in{border-width:9px;border-radius:28px;padding:18px 18px 20px}
+  main{width:calc(100% - 28px);margin:26px auto 40px;border-width:9px;border-radius:28px;padding:20px 14px 30px}.card{padding:16px 14px}body{background-size:420px}}
+
+/* ---- the chill layer, matching the needlepoint home page ---- */
+:root{--bg:#FFFEFA;--panel:#FAF7EF;--line:#E6DFCC}
+h1,h2,h3,header.hero h1,.big{text-transform:none!important;font-stretch:105%!important;font-weight:750!important;letter-spacing:-.015em}
+header.hero h1{color:#212C56!important;font-size:clamp(26px,3vw,38px)}
+header.hero .in{background:#FFFEFA;border:1px solid #E6DFCC!important;border-radius:24px;box-shadow:0 2px 14px rgb(33 44 86/.05)}
+header.hero .beta{background:#FCE4ED;color:#A3134F;letter-spacing:0;font-weight:700}
+main{background:#FFFEFA;border:1px solid #E6DFCC!important;border-radius:24px;box-shadow:0 2px 14px rgb(33 44 86/.05)}
+.card{border:1px solid #E6DFCC;border-radius:18px;background:#FAF7EF}
+main nav button{border:1px solid transparent;background:none}main nav button.on{border-color:transparent;background:#E9EDF8}main nav button.on:not(.done)::before{background:#FFFEFA}
+.drop{border:1.5px dashed #9AA3C2;border-radius:18px;background:#FFFEFA}.rights{border:1px solid #E6DFCC;background:#FFFEFA}
+.note,.warn,.good{border-width:1px}
+.methods button,.opts button,.chip{border-width:1.5px}.methods button.on,.opts button.on,.chip.on{border-color:#2F6FE4;background:#EEF2FC}
+.blackpaper{border-radius:18px}
+button.go,label.go,a.go,a.huge,button.huge{background:#FF8A57;border-radius:99px;font-weight:650}
+button.go:hover:not(:disabled),label.go:hover,a.go:hover,a.huge:hover,button.huge:hover{background:#FF9C70}
+button.alt,a.alt,.coffee a{border:1.5px solid #212C56;border-radius:99px}
+.header-band{background:#FFFEFA;border-bottom:1px solid #E6DFCC}.header-band a,.header-band .nav-link,.header-band .header-name,.nav-toggle{color:#212C56!important}
+.header-band .nav-link.active{border-color:#212C56}.header-band .cup{background:none;font-weight:600}.header-band .cup:hover{background:#FCE4ED}
+.header-band a:focus-visible,.nav-toggle:focus-visible{outline-color:#212C56}
+.site-foot{background:#FFFEFA;color:#4A5377;border-top:1px solid #E6DFCC}.site-foot strong,.site-foot a{color:#212C56!important}.site-foot a:focus-visible{outline-color:#212C56}
+/* same grid as the home page */
+header.hero,body.compact header.hero{padding:28px 0 0}header.hero .in{max-width:1120px;width:calc(100% - 40px);padding:24px 34px}
+main,body.compact main{max-width:1120px;margin:28px auto}main.plain{display:block;max-width:760px}body:has(main.plain) header.hero .in{max-width:760px}
+@media(max-width:820px){header.hero,body.compact header.hero{padding:16px 0 0}header.hero .in{width:calc(100% - 32px);padding:18px 20px}main,body.compact main{width:calc(100% - 32px);margin:16px auto}}
+@media(max-width:820px){.nav-links{background:#FFFEFA!important;border-bottom:1px solid #E6DFCC}}
 </style>
 </head>
 <body>
-<header class="header-band" role="banner">
-  <a href="../../index.html" class="header-name">Juliana McMillan-Wilhoit</a>
+<a class="skip" href="#tool">Skip to the page</a>
+<header class="header-band">
+  <a href="../" class="header-name">Juliana’s Needlepoint</a>
   <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav" onclick="const n=document.getElementById('main-nav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);">&#9776;</button>
   <nav class="nav-links" id="main-nav" aria-label="Main navigation">
-    <a href="../../index.html" class="nav-link">Home</a>
-    <a href="../../work.html" class="nav-link">Work</a>
-    <a href="../../thinking.html" class="nav-link">How I Think</a>
-    <a href="../../about.html" class="nav-link">About</a>
-    <a href="../../tools.html" class="nav-link">Tools</a>
+    <a href="../#tools" class="nav-link">Tools</a>
+    <a href="../rito/" class="nav-link">Reviews</a>
+    <a href="../files/" class="nav-link">Files</a>
+    <a href="../#patterns" class="nav-link">Patterns</a>
   </nav>
+  <a class="cup" href="../coffee/" target="_blank" rel="noopener"><img src="../toile/mug_pink.webp" alt="">Buy me a coffee</a>
 </header>
-<header class="hero"><div class="in">
+<section aria-label="About this tool"><header class="hero"><div class="in">
   <div><h1>Needlepoint transfer maker <span class="beta">BETA</span></h1>
-  <p>Picture in, print file out. Your design is painted onto your own scanned canvas, so every color lands on its stitch.</p></div>
+  <p>Bring your chart, or a simple picture. You get a file to print that's fitted to your own canvas.</p></div>
   <div id="status" aria-live="polite">Starting…</div>
-</div></header>
+</div></header></section>
 
-<main>
+<main id="tool">
 <nav aria-label="Steps">
   <ol>
     <li><button data-step="1" class="on"><span>Picture</span></button></li>
     <li><button data-step="2" disabled><span>Size</span></button></li>
     <li><button data-step="3" disabled><span>Background</span></button></li>
-    <li><button data-step="4" disabled><span>Canvas scan</span></button></li>
+    <li><button data-step="4" disabled><span>Onto canvas</span></button></li>
     <li><button data-step="5" disabled><span>Print</span></button></li>
   </ol>
   <div class="designs" id="designsBox" hidden>
@@ -152,8 +238,8 @@ header.hero{background:#1C2826}
 
 <div>
 <section class="step on" id="s1">
-  <h2>1. Start with your design</h2>
-  <p>Bring a picture or a finished Stitchly chart (.stitchly). For pictures, flat colors and clear edges work best: clip art, a drawing, a logo, a simplified photo. A Stitchly chart is used exactly as charted, with its own size and DMC colors. Everything stays on this computer; nothing is uploaded anywhere.</p>
+  <h2 tabindex="-1">1. Start with your design</h2>
+  <p>Bring a picture or a finished Stitchly chart (.stitchly). For pictures, flat colors and clear edges work best: clip art, a drawing, a logo, a simplified photo. A Stitchly chart is used exactly as charted, with its own size and DMC colors. Everything stays on this computer; nothing is uploaded anywhere. Photos and screenshots of needlepoint canvases are turned away, because those designs belong to the people who made them.</p>
   <div class="card">
     <div class="row">
       <label>Name your design<input id="name" placeholder="Strawberry" autocomplete="off"></label>
@@ -170,7 +256,7 @@ header.hero{background:#1C2826}
 </section>
 
 <section class="step" id="s2">
-  <h2>2. How big?</h2>
+  <h2 tabindex="-1">2. How big?</h2>
   <p id="sizeNow"></p>
   <div class="card" id="sizeCard">
     <div class="row">
@@ -184,13 +270,48 @@ header.hero{background:#1C2826}
 </section>
 
 <section class="step" id="s3">
-  <h2>3. Pick a background</h2>
+  <h2 tabindex="-1">3. Pick a background</h2>
   <div id="bgOut"></div>
 </section>
 
 <section class="step" id="s4">
-  <h2>4. Scan your blank canvas</h2>
-  <div class="blackpaper"><span style="font-size:30px">⬛</span><div><b>Put a sheet of black paper behind the canvas.</b><br>Lay the canvas on the scanner glass, then a black sheet on top of it, then close the lid. The holes need to show dark so the tool can find every one.</div></div>
+  <h2 tabindex="-1">4. Get it onto your canvas</h2>
+  <p>Pick the way that fits what you have at home. You can come back and try another one.</p>
+  <div class="methods" id="methods" role="group" aria-label="How to get the design onto the canvas">
+    <button data-m="transfer" aria-pressed="false"><strong>Sublimate it</strong><span>Print on sublimation paper and heat-press it. The colors land right on the holes.</span><small>You need: a scanner, a sublimation printer, and a heat press.</small></button>
+    <button data-m="trace" aria-pressed="false"><strong>Trace it</strong><span>Print on regular paper, lay your canvas on top, and color it in.</span><small>You need: any printer, and permanent markers or acrylic paint. No scan.</small></button>
+    <button data-m="direct" aria-pressed="false"><strong>Print on the canvas <em>Experimental</em></strong><span>Tape the canvas to a marked sheet, scan it, and run it through your printer.</span><small>You need: a scanner and an inkjet printer, best if it feeds from the top or back. Never a laser printer.</small></button>
+  </div>
+
+  <div data-for="transfer" hidden>
+  <div class="blackpaper"><span aria-hidden="true" style="flex:none;width:30px;height:38px;border:2px solid #fff;border-radius:3px;background:#000"></span><div><b>Put a sheet of black paper behind the canvas.</b><br>Lay the canvas on the scanner glass, then a black sheet on top of it, then close the lid. The holes need to show dark so the tool can find every one.</div></div>
+  </div>
+  <div data-for="direct" hidden>
+    <div class="warn"><strong>Try a scrap first.</strong> We haven't tested this on a real canvas yet. Canvas and tape can jam a printer or scrape the print head. Never use a laser printer: they get hot enough to melt tape.</div>
+  </div>
+  <label class="rights"><input type="checkbox" id="rightsTr"> I own the rights to this design or have permission to print it on canvas. I won't use this tool to copy someone else's design.</label>
+  <div class="drop locked" id="scanDrop">
+    <p class="big" id="scanBig">Drop your 600 DPI canvas scan here</p>
+    <p>or</p>
+    <label class="go">Choose the scan<input type="file" id="scan" accept="image/png,image/jpeg,image/tiff"></label>
+    <p id="scanFirst" style="margin:14px auto 0">No scan yet? The steps are right below.</p>
+  </div>
+  <div id="scanOut"></div>
+  <div data-for="trace" hidden>
+    <div class="card">
+      <h3 style="margin-top:0">Measure your canvas</h3>
+      <p>Canvas sold as 13 mesh is often a little off. Lay a ruler on yours and count the holes across 4 inches, so the drawing matches your holes.</p>
+      <div class="row">
+        <label>Holes across 4 inches<input type="number" id="holes4" min="20" max="120" step="0.5"></label>
+        <button class="go" id="traceBtn">Make my trace sheet</button>
+      </div>
+      <p id="holesHint" style="margin:10px 0 0;color:var(--soft)"></p>
+    </div>
+    <div id="traceOut"></div>
+  </div>
+  <div data-for="transfer" hidden><details class="howto-box" id="howTransfer" open><summary>How to get your canvas ready and scan it</summary>
+    <div class="note"><strong>Not ready to use real canvas?</strong> Practice on paper. Print the paper canvas, cut it out, and scan it with black paper behind it. The marks are already on it. Print your transfer on regular paper, then hold the two up to a window, printed sides together, to see how the colors line up. Don't heat-press paper.
+      <div style="margin-top:10px"><a class="alt paper" href="img/practice_canvas_13.pdf" download>Paper practice canvas (PDF)</a></div></div>
   <div class="card">
     <h3 style="margin-top:0">Get the canvas ready</h3>
     <ol class="howto">
@@ -202,19 +323,40 @@ header.hero{background:#1C2826}
     <h3>This is what a good scan looks like</h3>
     <figure class="example"><img src="img/scan_example.jpg" alt="A scanned blank canvas on black paper: tape on all four edges, a colored pin-prick near each corner, and one pin-prick circled in blue to show which way is up."></figure>
   </div>
-  <label class="rights"><input type="checkbox" id="rightsTr"> I own the rights to this design or have permission to print it on canvas. I won't use this tool to copy someone else's design.</label>
-  <div class="drop locked" id="scanDrop">
-    <p class="big">Drop your 600 DPI canvas scan here</p>
-    <p>or</p>
-    <label class="go">Choose the scan<input type="file" id="scan" accept="image/png,image/jpeg,image/tiff"></label>
-  </div>
-  <div id="scanOut"></div>
+  </details></div>
+  <div data-for="direct" hidden><details class="howto-box" id="howDirect" open><summary>How to check your printer and tape your canvas</summary>
+    <div class="note"><strong>Not ready to use real canvas?</strong> Practice on paper. Print the paper canvas, cut it out, and use it in place of the canvas in every step below. Your design prints right on top of it.
+      <div style="margin-top:10px"><a class="alt paper" href="img/practice_canvas_13.pdf" download>Paper practice canvas (PDF)</a></div></div>
+    <div class="note"><strong>Use a printer that feeds from the top or back.</strong> The sheet goes almost straight through, so it stays flat and lines up far better. If your paper loads in a front tray, the printer flips it around a roller inside. That bends the canvas, and it can slip or jam.</div>
+    <div class="card">
+      <h3 style="margin-top:0">A. Check your printer (once, on plain paper)</h3>
+      <p>This shows whether your printer puts the same sheet in the same place twice. If it doesn't, the colors will miss the holes.</p>
+      <ol class="howto">
+        <li>Print <strong>test page 1</strong> at 100%.</li>
+        <li>Put <strong>that same sheet</strong> back in the same way, and print <strong>test page 2</strong> on top of it.</li>
+        <li>Scan the sheet at 600 DPI and drop it here.</li>
+      </ol>
+      <div class="row"><button class="alt" id="cal1">Test page 1 (PDF)</button><button class="alt" id="cal2">Test page 2 (PDF)</button></div>
+      <div class="drop" id="calDrop" style="margin-top:14px"><label class="go">Check my test scan<input type="file" id="cal" accept="image/png,image/jpeg,image/tiff"></label></div>
+      <div id="calOut"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">B. Tape your canvas to the marked sheet</h3>
+      <ol class="howto">
+        <li>Print the <strong>marked sheet</strong> at 100%, on the same printer that will print your design.</li>
+        <li>Tape the canvas <strong>flat, inside the black box</strong>. Tape down every edge. Keep tape off the 5 dots in the white border.</li>
+        <li><strong>Scan the whole sheet at 600 DPI</strong>, with all the dots showing. You don't need black paper: the box does that job.</li>
+        <li>Leave the canvas taped to the sheet. It goes back through the printer that way.</li>
+      </ol>
+      <button class="alt" id="carrierBtn">Marked sheet (PDF)</button>
+    </div>
+  </details></div>
 </section>
 
 <section class="step" id="s5">
-  <h2>5. Print and press</h2>
+  <h2 tabindex="-1">5. Print it</h2>
   <div id="printOut"></div>
-  <div class="card">
+  <div class="card" data-for="transfer">
     <h3 style="margin-top:0">Print it exactly full size</h3>
     <ol class="howto">
       <li>Load <strong>sublimation paper</strong> (letter, 8.5 × 11 in) in your sublimation printer.</li>
@@ -225,15 +367,40 @@ header.hero{background:#1C2826}
       <li>Press at your paper's settings. Write down time, temperature and pressure so you can repeat a good press.</li>
     </ol>
   </div>
+  <div class="card" data-for="trace" hidden>
+    <h3 style="margin-top:0">Trace it</h3>
+    <ol class="howto">
+      <li>Print the PDF on regular paper with <strong>Scale: 100%</strong> ("Actual size"). Turn off "Scale to fit".</li>
+      <li>Lay the canvas on top. <strong>The long tick marks are 10 stitches apart:</strong> count 10 holes between two of them before you color. If the count is off, go back and fix the holes number.</li>
+      <li>Line up the center circle, tape the canvas and paper to a window or a light box, and check the ticks on all four sides.</li>
+      <li>Color each spot where the threads cross. Use acrylic paint, or markers made for needlepoint canvas.</li>
+      <li><strong>Test your markers on a scrap first:</strong> color it, let it dry, wet it, and press it with a white cloth. If color comes off, it will stain your thread.</li>
+    </ol>
+  </div>
+  <div class="card" data-for="direct" hidden>
+    <h3 style="margin-top:0">Print on the canvas</h3>
+    <ol class="howto">
+      <li>Print the design on <strong>plain paper</strong> first and hold it over the taped canvas. It should land where you expect.</li>
+      <li>Load the marked sheet with the canvas still taped on: <strong>TOP edge first</strong>, canvas on the side your printer prints on.</li>
+      <li>Print the PDF at <strong>Scale: 100%</strong>, on the same printer as the marked sheet. Set the paper type to the thickest one it offers.</li>
+      <li><strong>Look at the rings around the 4 corner dots.</strong> An even gap all the way around means it lined up. A ring touching its dot means the sheet slipped.</li>
+      <li>Let it dry, then test for bleeding: wet a printed corner and press it with a white cloth. If color comes off, seal the canvas before you stitch.</li>
+    </ol>
+  </div>
+  <div class="coffee"><span>Did this save you a few hours or a few bucks? We want to make needlepoint accessible, so the tools and files are free.</span><a href="../coffee/" target="_blank" rel="noopener">Buy me a coffee</a></div>
 </section>
 
 <details><summary>Show the tool's full report</summary><pre id="log"></pre></details>
 </div>
 </main>
+<footer class="site-foot">
+  <div><strong>Juliana McMillan-Wilhoit</strong><br>Free needlepoint tools</div>
+  <nav aria-label="Footer"><a href="../">Needlepoint</a><a href="../feedback/?about=transfer">Feedback</a><a href="../accessibility/">Accessibility</a><a href="../privacy/">Privacy</a><a href="../coffee/" target="_blank" rel="noopener">Buy me a coffee</a></nav>
+</footer>
 
-<div id="busy" role="status"><div class="spin"></div><div id="busyText">Working…</div></div>
+<div id="busy" role="status"><div class="spin"></div><div><span id="busyText">Working…</span> <span id="busyTime" aria-hidden="true"></span></div></div>
 
-<script src="app.js?v=1797969699"></script>
+<script src="app.js?v=1798481614"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

@@ -27,8 +27,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from tools import paths
+from tools.carrier import label_font
 from tools.bg_patterns import compose_background, normalize_spec
 
+HELV = "/System/Library/Fonts/Helvetica.ttc"
 BG, DPI, MARGIN_IN = (255, 255, 255), 300, 0.25
 
 
@@ -43,6 +45,9 @@ def main():
     ap.add_argument("--out-dir", default=None, help="default: the design's transfer/ folder")
     ap.add_argument("--page", choices=("letter", "legal"), default="letter",
                     help="paper: letter 8.5x11 (default) or legal 8.5x14 (2026-12-04, Verdant + car and wagon)")
+    ap.add_argument("--trace", action="store_true",
+                    help="TRACE sheet for ordinary paper: right way round (NOT mirrored), laid UNDER the canvas and colored "
+                         "in by hand; DMC numbers under the swatches; saved as <tag>_trace.png")
     a = ap.parse_args()
     slug = None if a.design.endswith(".npy") else paths.resolve_slug(a.design)
     try:
@@ -54,7 +59,7 @@ def main():
         sys.exit("ABORT: with a plain .npy give --tag and --out-dir.")
     if a.mesh is None:
         a.mesh = float(paths.design_mesh(d_json, 13) or 13)
-    a.tag = a.tag or (paths.tag(slug, d_json) + "_noscan")
+    a.tag = a.tag or (paths.tag(slug, d_json) + ("" if a.trace else "_noscan"))
     a.out_dir = a.out_dir or str(paths.transfer_dir(slug))
     if a.hpi is None and not a.nominal:
         sys.exit("ASK MAKER first: what is this canvas's holes per inch? Last canvases measured 13.6-13.9 "
@@ -73,7 +78,10 @@ def main():
     painted = ~np.all(design == np.array(BG), axis=2)
     PW, PH, m = round(8.5 * DPI), round((14 if a.page == "legal" else 11) * DPI), round(MARGIN_IN * DPI)
     tick = round(0.18 * DPI)
-    key_h = round(0.9 * DPI)                       # key + warning strip below the design
+    counts = Counter(tuple(int(v) for v in c) for c in design.reshape(-1, 3) if tuple(int(v) for v in c) != BG)
+    per_row = 12                                   # trace key: swatch + DMC number, 12 to a row
+    key_rows = max(1, -(-len(counts) // per_row)) if a.trace else 1
+    key_h = round((0.9 + (0.42 * key_rows - 0.22 if a.trace else 0)) * DPI)   # key + warning strip below the design
     dw, dh = DC * pitch, DR * pitch
     if dw + 2 * (m + tick) > PW or dh + 2 * (m + tick) + key_h > PH:
         sys.exit(f"ABORT: {DC}x{DR} stitches = {dw/DPI:.2f}x{dh/DPI:.2f}in at {hpi} holes/in does not fit the "
@@ -125,28 +133,45 @@ def main():
             t = tick if r % 10 == 0 else tick // 2
             d.line([ex[0] - t, ey[r], ex[0] - 3, ey[r]], fill=(0, 0, 0), width=1)
             d.line([ex[-1] + 3, ey[r], ex[-1] + t, ey[r]], fill=(0, 0, 0), width=1)
-    page = art.transpose(Image.FLIP_LEFT_RIGHT)          # face-down press
+    page = art if a.trace else art.transpose(Image.FLIP_LEFT_RIGHT)          # trace = face up under the canvas; else face-down press
 
     # key + warning below the design: normal-reading, never mirrored, outside the design area
     d = ImageDraw.Draw(page)
-    counts = Counter(tuple(int(v) for v in c) for c in design.reshape(-1, 3) if tuple(int(v) for v in c) != BG)
     chip, gap, ky = round(0.22 * DPI), round(0.08 * DPI), ey[-1] + tick + round(0.12 * DPI)
-    for i, (rgb, _) in enumerate(counts.most_common()):
-        d.rectangle([m + i * (chip + gap), ky, m + i * (chip + gap) + chip, ky + chip], fill=rgb)
-    try:
-        font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", round(0.12 * DPI))
-    except OSError:
-        font = ImageFont.load_default()
+    font, small = label_font(0.12 * DPI, HELV), label_font(0.095 * DPI, HELV)
+    if a.trace:
+        from tools.dmc_match import nearest_dmc
+        nums = {}                                  # the chart's own DMC picks first, so the sheet matches the thread list
+        for f in (sorted(paths.cells_dir(slug).glob("*.json")) if slug else []):
+            try:
+                for q in json.loads(f.read_text()).get("palette", []):
+                    if (q.get("dmc") or {}).get("num"):
+                        nums.setdefault(tuple(int(v) for v in q["rgb"]), str(q["dmc"]["num"]))
+            except (ValueError, KeyError, TypeError, AttributeError):
+                pass
+        cell_w, row_h = (PW - 2 * m) / per_row, round(0.42 * DPI)
+        for i, (rgb, _) in enumerate(counts.most_common()):
+            x, y = round(m + (i % per_row) * cell_w), ky + (i // per_row) * row_h
+            d.rectangle([x, y, x + chip, y + chip], fill=rgb, outline=(150, 150, 150))
+            d.text((x, y + chip + round(0.02 * DPI)), nums.get(rgb) or str(nearest_dmc(rgb, 1)[0][1]), fill=(60, 60, 60), font=small)
+        text_y = ky + key_rows * row_h + round(0.04 * DPI)
+    else:
+        for i, (rgb, _) in enumerate(counts.most_common()):
+            d.rectangle([m + i * (chip + gap), ky, m + i * (chip + gap) + chip, ky + chip], fill=rgb)
+        text_y = ky + chip + round(0.1 * DPI)
     drift = 0.05 * max(DC, DR)
     lines = [f"NO-SCAN PRINT: {DC}x{DR} stitches on an ideal {hpi:g} holes/in grid, NOT a scan of this canvas.",
              f"Colors may drift off the holes (a 5% count error = ~{drift:.1f} stitches at the far edge). Align crosshair + ticks by hand."]
+    if a.trace:
+        lines = [f"TRACE SHEET: {DC} x {DR} stitches, {hpi:g} holes per inch. Print at 100%. Goes UNDER the canvas, this side up.",
+                 "Check: the long tick marks are 10 stitches apart. Line them up with the holes before you color. Numbers = closest DMC."]
     for i, t in enumerate(lines):
-        d.text((m, ky + chip + round(0.1 * DPI) + i * round(0.17 * DPI)), t, fill=(110, 110, 110), font=font)
+        d.text((m, text_y + i * round(0.17 * DPI)), t, fill=(110, 110, 110), font=font)
     os.makedirs(a.out_dir, exist_ok=True)
-    out = os.path.join(a.out_dir, f"{a.tag}_transfer.png")
+    out = os.path.join(a.out_dir, f"{a.tag}_{'trace' if a.trace else 'transfer'}.png")
     page.save(out, dpi=(DPI, DPI))
     print(f"saved {out}: {DC}x{DR} stitches = {dw/DPI:.2f}x{dh/DPI:.2f}in at {hpi:g} holes/in, {int(painted.sum())} painted, "
-          f"{len(counts)} colors, MIRRORED, {a.page} @ {DPI} dpi. Print with: np print {(slug + ':' + a.tag) if slug else out}")
+          f"{len(counts)} colors, {'NOT mirrored (trace)' if a.trace else 'MIRRORED'}, {a.page} @ {DPI} dpi. Print with: np print {(slug + ':' + a.tag) if slug else out}")
 
 
 if __name__ == "__main__":

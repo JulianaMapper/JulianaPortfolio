@@ -38,6 +38,17 @@ RESID_MAX_MM = 0.35                    # the 4 dots must fit one affine map this
 DARK = 150                             # dots and box scan darker than this; plain paper reads ~230+
 
 
+def label_font(px, path="/System/Library/Fonts/Avenir Next.ttc"):
+    """The Mac font, or Pillow's own at the same size (the browser version has no system fonts)."""
+    try:
+        return ImageFont.truetype(path, int(px), index=0)
+    except OSError:
+        try:
+            return ImageFont.load_default(size=int(px))
+        except TypeError:
+            return ImageFont.load_default()
+
+
 def page_dots(dpi=DPI):
     """Page-pixel centers of the four corner dots, TL TR BL BR."""
     w, h = PAGE_IN[0] * dpi, PAGE_IN[1] * dpi
@@ -66,10 +77,7 @@ def make_carrier(window_in=WINDOW_IN, dpi=DPI):
     d.ellipse([ox - ro, tly - ro, ox + ro, tly + ro], fill=(0, 0, 0))
     draw_guides(d, window_in, dpi)
     # instructions in mid gray (never dark enough to read as a dot)
-    try:
-        font = ImageFont.truetype("/System/Library/Fonts/Avenir Next.ttc", int(0.13 * dpi), index=0)
-    except OSError:
-        font = ImageFont.load_default()
+    font = label_font(0.13 * dpi)
     gray = (150, 150, 150)
     x0, y0, x1, y1 = window_rect(window_in, dpi)
     d.text((W / 2, 0.25 * dpi), "TOP  (this edge goes into the printer first)", fill=gray, font=font, anchor="mm")
@@ -266,13 +274,10 @@ def make_calibration(pass2=False, dpi=DPI):
     d.ellipse([ox - ro, tly - ro, ox + ro, tly + ro], fill=(0, 0, 0))
     for x, y in grid_points(dpi):
         d.ellipse([x - r, y - r, x + r, y + r], fill=(0, 0, 0))
-    try:
-        font = ImageFont.truetype("/System/Library/Fonts/Avenir Next.ttc", int(0.11 * dpi), index=0)
-    except OSError:
-        font = ImageFont.load_default()
+    font = label_font(0.11 * dpi)
     d.text((W / 2, 0.45 * dpi), "CALIBRATION  pass 1 of 2.  TOP edge into the printer first.", fill=(150, 150, 150),
            font=font, anchor="mm")
-    d.text((W / 2, H - 0.45 * dpi), "Then put THIS sheet back in the same way and run: np carrier --pass2",
+    d.text((W / 2, H - 0.45 * dpi), "Then put THIS sheet back in the same way and print pass 2 on it.",
            fill=(150, 150, 150), font=font, anchor="mm")
     return im
 

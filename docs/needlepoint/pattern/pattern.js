@@ -4,6 +4,8 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const M = "/media";
+const SCROLL = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+const press = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); };
 const WORKER = document.body.dataset.worker || "worker.js";
 const TRANSFER = document.body.dataset.transfer || "index.html";
 
@@ -20,7 +22,13 @@ worker.onmessage = (e) => {
   m.ok ? w.res(m.result) : w.rej(new Error(m.error));
 };
 const call = (op, extra = {}) => new Promise((res, rej) => { const id = ++seq; waiting.set(id, { res, rej }); worker.postMessage({ id, op, ...extra }); });
-const np = async (...args) => { logBuf = ""; const rc = await call("np", { args }); return { rc, out: logBuf }; };
+const np = async (...args) => {
+  logBuf = "";
+  try { return { rc: await call("np", { args }), out: logBuf }; } catch (e) {      // a crash, not a normal stop: say so instead of going quiet
+    $("log").textContent += e.message + "\n";
+    return { rc: 1, out: "ABORT: The tool hit a problem. Reload the page and try again. The full report below has the details." };
+  }
+};
 const readJSON = (path) => call("json", { path });
 const readBytes = (path) => call("get", { path });
 const ls = (path) => call("ls", { path });
@@ -28,9 +36,13 @@ const blobURL = (bytes, type = "image/png") => URL.createObjectURL(new Blob([byt
 
 async function busy(text, fn) {
   const t0 = Date.now();
-  $("busyText").textContent = text; $("busy").classList.add("on");
-  const tick = setInterval(() => { $("busyText").textContent = `${text} ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
-  try { return await fn(); } finally { clearInterval(tick); $("busy").classList.remove("on"); }
+  $("busyText").textContent = text; $("busyTime").textContent = ""; $("busy").classList.add("on");
+  const tick = setInterval(() => { $("busyText").textContent = text; $("busyTime").textContent = `${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
+  try { return await fn(); } catch (e) {                     // never fail silently
+    $("log").textContent += (e.stack || e.message) + "\n";
+    const box = { s1: "chartOut", s2: "fixMsg", s3: "dlOut" }[document.querySelector("section.step.on")?.id];
+    if (box) say(box, "The tool hit a problem. Reload the page and try again. The full report below has the details.");
+  } finally { clearInterval(tick); $("busy").classList.remove("on"); }
 }
 function problem(out) {
   let lines = out.split("\n").filter((l) => /ABORT|^np: |Error|error:/.test(l));
@@ -63,21 +75,45 @@ function refreshNav() {
   const cells = !!(design && design.cells && design.cells.primary);
   const en = { 1: true, 2: cells, 3: cells };
   document.querySelectorAll("main nav button").forEach((b) => {
-    const n = +b.dataset.step; b.disabled = !ready || !en[n]; b.classList.toggle("done", n === 1 && cells);
+    const n = +b.dataset.step; b.disabled = !ready || !en[n]; const ok = n === 1 && cells; b.classList.toggle("done", ok); b.setAttribute("aria-label", b.textContent.trim() + (ok ? ", done" : ""));
   });
 }
 async function show(n) {
   if (fixesDirty && n !== 2 && !(await askSaveFixes())) return;
   document.querySelectorAll("section.step").forEach((s) => s.classList.toggle("on", s.id === "s" + n));
-  document.querySelectorAll("main nav button").forEach((b) => b.classList.toggle("on", +b.dataset.step === n));
+  document.querySelectorAll("main nav button").forEach((b) => { const on = +b.dataset.step === n; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });
   document.body.classList.toggle("wide", n === 2);
   ({ 1: enterPicture, 2: enterFix, 3: enterDownload })[n]?.();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.body.classList.toggle("compact", n > 1);
+  $("s" + n).querySelector("h2").focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: SCROLL });
 }
 document.querySelectorAll("main nav button").forEach((b) => b.addEventListener("click", () => show(+b.dataset.step)));
 $("designs").addEventListener("change", async (e) => { await loadDesign(e.target.value || null); show(e.target.value ? 2 : 1); });
 
 // ---------------------------------------------------------------- step 1: picture -> chart
+// Pictures of a real canvas (photo or screenshot) are turned away: that design is somebody's work.
+const TURNED_AWAY = {
+  canvas: "This looks like a photo or screenshot of a needlepoint canvas, so it can't be used here. Canvas designs belong to the people who drew them. If you love one, please buy it from the designer or a shop. To make your own, start from your own drawing, your own photo of the real thing, or art you have permission to use.",
+  screenshot: "This looks like a phone screenshot, so it can't be used here. Please use the original picture file of your own drawing, your own photo, or art you have permission to use.",
+  unreadable: "That picture couldn't be opened. Please try a PNG or JPG.",
+};
+async function turnedAway(path) {       // returns the message to show, or "" when the picture is fine; removes a refused file
+  const why = await call("py", { code: `
+import os
+from tools import canvas_photo_check
+_p = ${JSON.stringify(path)}
+try:
+    _why = canvas_photo_check.check(_p)
+except Exception as e:
+    print("picture check:", e)
+    _why = "unreadable"
+if _why:
+    os.remove(_p)
+_why` });
+  return why ? TURNED_AWAY[why] : "";
+}
+
 let picFile = null, gridNote = "";
 const zone = $("picDrop"), input = $("pic");
 zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("over"); });
@@ -111,6 +147,8 @@ $("chartBtn").addEventListener("click", () => busy("Turning the picture into sti
     if (s !== slug || !existing.includes(s)) {
       const safe = picFile.name.replace(/[^\w.-]+/g, "_");
       await call("put", { path: `${M}/ideas/${safe}`, bytes: await picFile.arrayBuffer() });
+      const no = await turnedAway(`${M}/ideas/${safe}`);
+      if (no) { picFile = null; $("picName").innerHTML = ""; $("name").value = ""; $("chartBtn").disabled = !slug; say("chartOut", no); return; }
       const r = await np("promote", `${M}/ideas/${safe}`, name);
       if (r.rc) { say("chartOut", problem(r.out)); return; }
       await loadDesign(s);
@@ -127,20 +165,21 @@ $("chartBtn").addEventListener("click", () => busy("Turning the picture into sti
   await renderChart();
 }));
 
-async function palette() {
-  const files = (await ls(`${dpath()}/cells`)).filter((f) => f.endsWith(".json"));
-  if (!files.length) return [];
-  const j = await readJSON(`${dpath()}/cells/${files[0]}`);
-  if (!j || !j.palette) return [];
-  const counts = new Map();
-  (j.cells || []).flat(2).forEach((i) => counts.set(i, (counts.get(i) || 0) + 1));
-  return j.palette.map((p, i) => ({ ...p, n: counts.get(i) || 0 })).filter((p) => !/bare|background/i.test(p.name) && p.n > 0);
+async function palette(background = false) {
+  // always from the chart as it is now, so colors added or removed in Fix it are counted
+  return JSON.parse(await call("py", { code: `from tools import web_views; web_views.threads(${JSON.stringify(slug)}, ${background ? "True" : "False"})` }));
 }
+
 function threadList(pal) {
-  return `<ul class="threads">` + pal.map((p) => {
-    const d = p.dmc || {};
-    return `<li><span class="sw" style="background:rgb(${p.rgb.map(Number).join(",")})"></span><span><strong>DMC ${esc(d.num || "?")}</strong> ${esc(d.dmc_name || "")} <span style="color:var(--soft)">· ${p.n} stitches</span></span></li>`;
-  }).join("") + `</ul>`;
+  const note = { white: " · white inside the design", background: " · background", both: " · design and background" };
+  return `<ul class="threads">` + pal.map((p) => `<li><span class="sw" style="background:rgb(${p.rgb.map(Number).join(",")})"></span><span><strong>DMC ${esc(p.num)}</strong> ${esc(p.name)} <span style="color:var(--soft)">· ${p.n} stitches${note[p.where] || ""}</span></span></li>`).join("") + `</ul>`;
+}
+
+async function chartFigures() {          // the picture beside its chart, both as big as the page allows
+  const have = await call("py", { code: `from tools import web_views; web_views.pictures(${JSON.stringify(slug)})` });
+  const fig = async (f, cap, alt) => `<figure><figcaption>${cap}</figcaption><img src="${blobURL(await readBytes(`/tmp/_web_${f}.png`))}" alt="${alt}"></figure>`;
+  const size = (design && design.size && design.size.stitches_wh || []).join(" by ");
+  return `<div class="two-up">${have === "both" ? await fig("picture", "Your picture", "The picture you added") : ""}${await fig("chart", "Your chart: one square is one stitch", `Stitch chart, ${size} stitches`)}</div>`;
 }
 function sizeText() {
   const s = design && design.size; if (!s || !s.stitches_wh) return "";
@@ -148,14 +187,12 @@ function sizeText() {
   return `${w} × ${h} stitches = ${(w / m).toFixed(1)} × ${(h / m).toFixed(1)} in on ${m} mesh`;
 }
 async function renderChart() {
-  const qa = await ls(`${dpath()}/qa`);
-  const prev = qa.find((f) => f.endsWith("_preview.png"));
-  const img = prev ? blobURL(await readBytes(`${dpath()}/qa/${prev}`)) : "";
+  const figs = await chartFigures();
   $("chartOut").innerHTML = `
     <div class="card">
       <h3 style="margin-top:0">Your chart: ${esc(sizeText())}</h3>
       ${gridNote ? `<div class="good">This picture was already a stitch chart (like ChatGPT or Gemini make), so it was read square by square: ${esc(gridNote)}. The width box doesn't apply to it.</div>` : ""}
-      ${img ? `<figure><img src="${img}" alt="Your picture beside the stitch chart"></figure>` : ""}
+      ${figs}
       <h3>Threads</h3>${threadList(await palette())}
       <p style="color:var(--soft)">Too much detail or too many colors? Try a different width, or a simpler picture.</p>
       <button class="go" id="toFix">Looks close: next, fix it</button>
@@ -178,7 +215,9 @@ async function enterFix() {
     if (!ed) { say("fixMsg", "Stitch Studio couldn't be built. Open “Show the tool's full report” below."); return; }
     let html = new TextDecoder().decode(await readBytes(`${dpath()}/qa/${ed}`));
     // inside this page: our Save button replaces the editor's download + Mac command box
-    html = html.replace("</head>", `<style>#cmdBox,#copyCmdBtn,#downloadBtn{display:none!important}</style></head>`);
+    html = html.replace("</head>", `<style>#cmdBox,#copyCmdBtn,#downloadBtn,#saveHelp,.dev{display:none!important}
+      /* phones: chart on top, tools underneath */
+      @media(max-width:720px){#app{flex-direction:column}#app>:first-child{flex:0 0 50%!important;width:100%!important;min-height:0}#sidebar{width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 0!important;min-height:0}}</style></head>`);
     if (frame().src) URL.revokeObjectURL(frame().src);
     frame().src = blobURL(new TextEncoder().encode(html), "text/html");
     editorFor = slug; fixesDirty = false;
@@ -256,7 +295,7 @@ Image.fromarray(a[:, :, :3].astype("uint8")).resize((w * s, h * s), Image.NEARES
 // rights checkboxes: the drop zone stays locked until it's ticked
 for (const [box, zone] of [["rightsUp", "picDrop"], ["rightsTr", "scanDrop"]]) {
   if (!$(box) || !$(zone)) continue;
-  const sync = () => { $(zone).classList.toggle("locked", !$(box).checked); localStorage.setItem("np_" + box, $(box).checked ? "1" : ""); };
+  const sync = () => { $(zone).classList.toggle("locked", !$(box).checked); $(zone).querySelector("input[type=file]").disabled = !$(box).checked; localStorage.setItem("np_" + box, $(box).checked ? "1" : ""); };
   $(box).checked = !!localStorage.getItem("np_" + box); $(box).onchange = sync; sync();
 }
 
@@ -270,7 +309,7 @@ for (const [box, zone] of [["rightsUp", "picDrop"], ["rightsTr", "scanDrop"]]) {
     await refreshDesigns(); refreshNav();
   } catch (e) {
     $("status").textContent = "Couldn't start: " + e.message;
-    say("chartOut", "The tools couldn't load in this browser: " + e.message + "\nTry a current Chrome, Edge or Safari on a computer.");
+    say("chartOut", "The tools couldn't load: " + e.message + "\nThey work best in a current Chrome, Edge or Safari on a computer.");
   } finally { $("busy").classList.remove("on"); }
 })();
 }

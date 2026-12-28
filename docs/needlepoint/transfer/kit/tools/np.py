@@ -880,6 +880,8 @@ def cmd_noscan(a):
         args += ["--hpi", a.hpi]
     if a.nominal:
         args.append("--nominal")
+    if a.trace:
+        args.append("--trace")
     if a.background:
         args += ["--background", a.background]
     rc = run_module("build_noscan_transfer", args)
@@ -1070,6 +1072,7 @@ def build_parser():
     p.add_argument("--hpi", type=float, help="measured holes per inch")
     p.add_argument("--nominal", action="store_true", help="accept the stated mesh as the holes/in")
     p.add_argument("--background", help="background spec JSON (default: design.json)")
+    p.add_argument("--trace", action="store_true", help="trace sheet: not mirrored, plain paper, goes under the canvas")
     p.set_defaults(fn=cmd_noscan)
 
     p = sub.add_parser("carrier", help="DIRECT printing: the carrier sheet, or the grid calibration test")

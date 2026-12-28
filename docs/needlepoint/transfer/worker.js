@@ -12,11 +12,38 @@ async function syncFS(populate) {
   await new Promise((res) => py.FS.syncfs(populate, () => res()));
 }
 
+const PACKAGES = ["numpy", "pillow", "scipy", "scikit-learn"];
+
+// Pyodide only logs a failed package download and carries on, so check that everything really arrived.
+// If not: download the pieces again past the browser's cache (it may hold a broken copy) and start fresh.
+async function loadPython() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      py = await loadPyodide({ indexURL: PYODIDE, stdout: (t) => postMessage({ log: t }), stderr: (t) => postMessage({ log: t }) });
+      say("Loading the image tools…");
+      await py.loadPackage(PACKAGES);
+      await py.runPythonAsync("import numpy, PIL, scipy.ndimage, sklearn");
+      return;
+    } catch (e) {
+      postMessage({ log: `Loading try ${attempt} failed: ${e && e.message || e}` });
+      if (attempt >= 4) throw new Error("part of the download didn't arrive. Check the internet connection and reload the page. If it keeps happening, an ad blocker or a work or school network may be blocking cdn.jsdelivr.net.");
+      say(`Part of the download didn't arrive. Trying again (${attempt + 1} of 4)…`);
+      await new Promise((res) => setTimeout(res, 800 * attempt));
+      await refreshPackages().catch(() => {});
+    }
+  }
+}
+
+async function refreshPackages() {
+  const { packages } = await (await fetch(PYODIDE + "pyodide-lock.json", { cache: "reload" })).json();
+  const need = new Set(), add = (n) => { if (packages[n] && !need.has(n)) { need.add(n); packages[n].depends.forEach(add); } };
+  PACKAGES.forEach(add);
+  await Promise.all([...need].map(async (n) => (await fetch(PYODIDE + packages[n].file_name, { cache: "reload" })).arrayBuffer()));
+}
+
 async function boot() {
-  say("Loading Python (first visit downloads about 30 MB, then it's cached)…");
-  py = await loadPyodide({ indexURL: PYODIDE, stdout: (t) => postMessage({ log: t }), stderr: (t) => postMessage({ log: t }) });
-  say("Loading the image tools…");
-  await py.loadPackage(["numpy", "pillow", "scipy", "scikit-learn"]);
+  say("Getting the tool ready. Your first visit downloads about 30 MB, and after that it's quick…");
+  await loadPython();
   say("Unpacking the needlepoint tools…");
   const files = await (await fetch("kit/manifest.json", { cache: "no-cache" })).json();
   let done = 0;
@@ -73,10 +100,20 @@ def _run_module(module, args, quiet=False):
 npc.run_module = _run_module
 
 def np_run(args):
+    import gc
+    for k in ("last_exc", "last_value", "last_traceback", "last_type"):    # an earlier crash keeps its big arrays alive
+        if hasattr(sys, k):
+            delattr(sys, k)
+    gc.collect()
     try:
         return npc.main(list(args)) or 0
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+    except MemoryError:
+        print("ABORT: That scan is too big for this browser's memory. Reload the page and try again. If it keeps happening, crop the scan close to the canvas.")
+        return 1
+    finally:
+        gc.collect()                       # a stopped build leaves its scan arrays behind until this runs
 
 def stamp_dpi(path, dpi):
     """A scan with no DPI recorded gets the DPI the person scanned at (the page asks for 600)."""

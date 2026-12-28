@@ -22,6 +22,9 @@ def dmc_table():
     with open(DMC_CSV) as f:
         for r in csv.DictReader(f):
             out[r["id"].strip().upper()] = (r["name"].strip(), (int(r["r"]), int(r["g"]), int(r["b"])))
+    # a chart is stored as plain RGB and named again by its color, so use the very colors dmc_match names from
+    from tools.dmc_match import DMC_ALL
+    out.update({num.upper(): (name, tuple(rgb)) for num, name, rgb in DMC_ALL})
     out.setdefault("BLANC", ("White", (255, 255, 255)))
     return out
 

@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from tools.bg_patterns import compose_background
+from tools.bg_patterns import compose_background, outside_blank
 from tools.dmc_match import nearest_dmc
 from tools.color_metrics import rgb_de2000
 
@@ -386,8 +386,13 @@ def compose(des, spec, size_in, mesh):
     return cells, f"{spec['shape']} {bw}x{bh}", rep["outside"]
 
 
+CANVAS_GRAY = (168, 178, 200)
+
+
 def tile(cells, px=14):
     h, w = cells.shape[:2]
+    cells = cells.copy()
+    cells[outside_blank(np.all(cells == np.array(BG), axis=2))] = CANVAS_GRAY      # so a cream or white fill shows up
     im = Image.fromarray(cells).resize((w * px, h * px), Image.NEAREST)
     d = ImageDraw.Draw(im)
     for x in range(0, w * px + 1, px):          # faint mesh so stitches read as stitches
@@ -417,6 +422,8 @@ def render_page(npy, size_in, mesh, name, out_html, option_set=None, current=Non
             cells, bw, n_out = compose(des, spec, size_in, mesh)
             bg_cols = {tuple(int(v) for v in c) for c in cells.reshape(-1, 3)} - design_cols - {BG}
         rows = []
+        if spec and spec.get("tonal"):            # one thread; the lighter print shade only guides the stitches
+            bg_cols = {tuple(int(v) for v in spec["tonal"])}
         for c in sorted(bg_cols):
             de, num, nm, _ = nearest_dmc(c, 1)[0]
             near = min(rgb_de2000(c, d) for d in design_cols) if design_cols else 99

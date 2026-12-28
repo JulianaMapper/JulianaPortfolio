@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility | Needlepoint tools by Juliana McMillan-Wilhoit</title>
+<meta name="description" content="How accessible the free needlepoint tools are, what still needs work, and how to report a problem.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23376E5A'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia,serif'%20font-size='40'%20font-weight='700'%20fill='%23F7F5F0'%20text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#10171d);--panel:light-dark(#f4f7f9,#18222a);--line:light-dark(#dfe6eb,#2a3843);
+  --ink:light-dark(#15232e,#e8eef2);--soft:light-dark(#53636f,#9fb0bc);
+  --blue:light-dark(#0a8fcc,#3db5ec);--blue-bg:light-dark(#e6f5fc,#12303f);
+  --pink:light-dark(#d4004f,#ff4d8a);--pink-bg:light-dark(#fdebf2,#3a1424);
+  --ok:light-dark(#1d7a46,#5fd08f);--ok-bg:light-dark(#e8f6ee,#123222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:clamp(22px,3vw,28px);margin-bottom:6px}h3{font-size:18px;margin:18px 0 6px}
+p{margin:6px 0 12px;max-width:68ch}
+a{color:var(--blue)}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+header{background:var(--blue);color:#fff;padding:22px 20px 18px}
+header .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header p{margin:4px 0 0;opacity:.92;max-width:60ch}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 80px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:6px}
+nav li{counter-increment:s}
+nav button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+nav button::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-weight:600}
+nav button.on{border-color:var(--blue);background:var(--blue-bg)}
+nav button.done::before{content:"✓";background:var(--ok);color:#fff}
+nav button:disabled{opacity:.45;cursor:default}
+.designs{margin-top:18px;font-size:14px}
+.designs select{width:100%}
+section.step{display:none}section.step.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,select{font:16px Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=number]{width:120px}
+button.go,label.go{display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:46px;padding:10px 20px;border-radius:10px;border:0;background:var(--blue);color:#fff;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
+button.alt{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Figtree,system-ui,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,label.go:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;background:var(--bg)}
+.drop.over{border-color:var(--blue);background:var(--blue-bg)}
+.vh,.drop input[type=file]{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h2:focus{outline:none}
+body.compact header p{display:none}body.compact header{padding-top:12px;padding-bottom:12px}body.compact h1{font-size:clamp(18px,2.2vw,24px)}
+.two-up{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin:12px 0;align-items:start}
+.two-up img{max-height:560px;object-fit:contain}
+.two-up figcaption{font-size:16px;font-weight:600;color:var(--ink);margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.note{background:var(--blue-bg);border-left:4px solid var(--blue);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.warn{background:var(--pink-bg);border-left:4px solid var(--pink);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.good{background:var(--ok-bg);border-left:4px solid var(--ok);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+figure{margin:0}figure img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px}
+.opts button{display:block;text-align:left;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.35 Figtree,system-ui,sans-serif;cursor:pointer}
+.opts button.on{border-color:var(--blue);background:var(--blue-bg)}
+.opts img{width:100%;border-radius:8px;display:block;margin-bottom:6px;image-rendering:pixelated}
+.threads{display:grid;gap:6px;margin:8px 0;padding:0;list-style:none}
+.threads li{display:flex;gap:10px;align-items:center}
+.sw{width:22px;height:22px;border-radius:5px;border:1px solid var(--line);flex:none}
+.big{font:600 20px Outfit,system-ui,sans-serif}
+#busy{position:fixed;inset:auto 16px 16px auto;max-width:min(420px,calc(100% - 32px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0/.25);display:none;gap:10px;align-items:center}
+#busy.on{display:flex}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:r 1s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+details{margin-top:18px}summary{cursor:pointer;color:var(--soft)}
+pre{overflow:auto;max-height:340px;background:var(--panel);padding:12px;border-radius:10px;font-size:12.5px;white-space:pre-wrap}
+.scanbox{position:relative;display:inline-block;max-width:100%;cursor:crosshair}
+.scanbox img{max-width:100%;max-height:80vh;display:block;border-radius:8px}
+.mark{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #18b34a;pointer-events:none;box-shadow:0 0 0 2px #fff}
+.mark.o{border-color:#ff005a}
+.mark b{position:absolute;left:30px;top:-6px;font:700 12px Figtree,sans-serif;color:#fff;background:#000a;padding:1px 4px;border-radius:4px}
+.corners{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.corners button.on{border-color:var(--pink);background:var(--pink-bg)}
+ol.howto{padding-left:22px}ol.howto li{margin:6px 0;max-width:68ch}
+
+body.wide main{max-width:none}
+.phone-only{display:none}@media(max-width:720px){.phone-only{display:block}}
+#studio{width:100%;height:82vh;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.fixbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#picName{margin-top:12px;color:var(--soft)}
+.rights{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.45;cursor:pointer}
+.rights input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--blue)}
+.locked{pointer-events:none;border-color:var(--line)!important}.locked .go{opacity:.45}
+a.huge{display:block;text-align:center;padding:22px 28px;border-radius:14px;background:var(--blue);color:#fff;font:700 22px Figtree,system-ui,sans-serif;text-decoration:none;margin-top:8px}
+a.huge small{display:block;font:500 15px Figtree,system-ui,sans-serif;margin-top:4px}
+.beta{display:inline-block;vertical-align:middle;margin-left:.45em;font:700 14px/1 "DM Sans","Segoe UI",sans-serif;letter-spacing:.08em;background:#F2A93B;color:#1C2826;border-radius:999px;padding:6px 11px}
+.coffee{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0}
+.coffee a{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;text-decoration:none}
+.coffee a:hover{border-color:var(--blue)}
+@media(max-width:820px){nav ol{display:flex}nav li{flex:none}nav li:has(.on){flex:1}nav ol{gap:4px}nav button{padding:4px;justify-content:center}nav button.on{padding:4px 6px;gap:4px;font-size:14px;white-space:nowrap}
+nav button.on::before,nav button.on.done::before{width:auto;height:auto;background:none!important;color:inherit;content:counter(s) "."}
+nav button:not(.on) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+/* site skin */
+:root{color-scheme:light;--bg:#F6F0DF;--panel:#FFFDF7;--line:#DDD3B8;--ink:#212C56;--soft:#46507A;
+  --blue:#2459C4;--blue-bg:#E3ECFF;--pink:#C2186A;--pink-bg:#FFE6F0;--ok:#55690A;--ok-bg:#EFF5D3}
+body{font-family:Archivo,"Segoe UI",sans-serif;padding-top:58px}
+h1,h2,h3,.big{font-family:Archivo,"Segoe UI",sans-serif;font-weight:800}
+header.hero h1{font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:-.01em}
+button.go,label.go,.opts button,input,select,button.alt{font-family:Archivo,"Segoe UI",sans-serif}
+header.hero{background:#F6F0DF url(../toile/tile.webp) center/420px;color:#212C56;padding:30px 20px}
+header.hero .in{background:#F6F0DF;border:9px solid #F2458A;border-radius:30px;padding:20px 28px 22px}
+.cup{display:inline-flex;align-items:center;gap:8px;background:#F6F0DF;color:#212C56;font-size:1rem;font-weight:700;text-decoration:none;border-radius:99px;padding:3px 16px 3px 10px;min-height:44px;white-space:nowrap}.cup img{height:30px;width:auto}.cup:hover{background:#FFA6C9}
+.header-name{margin-right:auto}.header-band{gap:1.5rem}
+header.hero *:not(.beta){color:#212C56}
+header.hero .beta{background:#212C56;color:#fff}
+.header-band{background:#212C56;padding:0 2.5rem;display:flex;justify-content:space-between;align-items:center;height:58px;position:fixed;top:0;left:0;right:0;z-index:100}
+.header-name{font-family:Archivo,sans-serif;font-weight:800;font-size:1.125rem;color:#F7F5F0;text-decoration:none}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-link{color:rgba(247,245,240,.85);text-decoration:none;font-size:1rem;font-weight:500}
+.nav-link:hover{color:#F7F5F0}.nav-link.active{color:#F7F5F0;border-bottom:1px solid rgba(247,245,240,.5)}
+.nav-toggle{display:none;background:none;border:none;cursor:pointer;color:#F7F5F0;font-size:1.5rem}
+.header-band a:focus-visible,.header-band button:focus-visible{outline:3px solid #93B9FF;outline-offset:3px;border-radius:4px}
+@media(max-width:720px){.header-band{padding:0 1.25rem;gap:.6rem}.cup{font-size:0;gap:0;padding:3px 9px}.nav-toggle{order:3}.nav-toggle{display:block}
+  .nav-links{display:none;position:fixed;top:58px;left:0;right:0;background:#212C56;flex-direction:column;align-items:flex-start;gap:0;padding:.5rem 1.25rem 1.25rem}
+  .nav-links.open{display:flex}.nav-link{padding:.7rem 0;width:100%}}
+/* the landing page's look: one toile behind everything, bordered panels, orange main buttons */
+body{background:linear-gradient(rgb(250 247 239/.8),rgb(250 247 239/.8)),#F6F0DF url(../toile/tile.webp) top center/540px}
+header.hero{background:none;padding:36px 20px 0}
+header.hero .in{border-width:12px;border-radius:36px;padding:24px 34px 26px}
+header.hero h1{color:#CB1B65 !important;font-size:clamp(22px,3.4vw,42px)}
+main{max-width:1180px;width:calc(100% - 40px);margin:36px auto 60px;background:#F6F0DF;border:12px solid #2F6FE4;border-radius:36px;padding:34px 34px 44px}
+main h2{font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:12px}
+.card{border:3px solid #93B9FF;border-radius:20px;padding:22px}
+nav button{border:3px solid var(--line);border-radius:14px;font-weight:600}
+nav button.on{border-color:#2F6FE4;background:#93B9FF}nav button.on:not(.done)::before{background:#F6F0DF;font-weight:900}
+.drop{border:3px dashed #2F6FE4;border-radius:18px}.drop p{margin-left:auto;margin-right:auto}
+.rights{align-items:center;border:2px solid var(--line)}.rights input{flex:none;min-height:0;width:22px;height:22px;margin:0}
+.note,.warn,.good{border:3px solid;border-radius:16px;padding:12px 18px}.note{border-color:#93B9FF}.warn{border-color:#F2458A}.good{border-color:#7D9A12}
+button.go,label.go,a.huge,button.huge{background:#FF6A2B;color:#212C56;font-weight:700}
+button.go:hover:not(:disabled),label.go:hover,a.huge:hover,button.huge:hover{background:#ff8350}
+button.alt,.coffee a{border:3px solid #212C56;font-weight:600}
+.methods button{border-width:3px}
+/* after step 1 the title shrinks, so the work starts higher */
+body.compact header.hero{padding-top:18px}body.compact header.hero .in{padding:8px 26px;border-width:8px;border-radius:24px;align-items:center}
+body.compact header.hero h1{font-size:clamp(16px,2vw,22px)}body.compact main{margin-top:18px}
+.skip{position:fixed;left:12px;top:-80px;z-index:120;background:#fff;color:#212C56;font-weight:700;padding:14px 20px;border-radius:10px}.skip:focus{top:8px}
+a.go{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border-radius:10px;background:#FF6A2B;color:#212C56;font-weight:700;text-decoration:none}a.go:hover{background:#ff8350}
+.site-foot{background:#212C56;color:#DDE4F7;padding:34px max(20px,calc((100% - 1180px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 40px}
+.site-foot strong{color:#fff}.site-foot nav{display:flex;flex-wrap:wrap;gap:0 26px}.site-foot a{color:#DDE4F7;padding:12px 0;display:inline-block}.site-foot a:hover{color:#fff}
+.site-foot a:focus-visible{outline:3px solid #93B9FF;outline-offset:3px;border-radius:4px}
+main.plain{display:block;max-width:860px}main.plain h2{font-size:clamp(22px,3.4vw,34px)}main.plain h3{margin-top:26px;font-size:21px}main.plain li{margin:8px 0;max-width:68ch}
+main.plain form{display:grid;gap:18px}main.plain textarea{width:100%;font:16px/1.5 Archivo,"Segoe UI",sans-serif;padding:12px;border:1px solid #7C84A3;border-radius:9px;background:#fff;color:#212C56;resize:vertical}
+main.plain select{border-color:#7C84A3}main.plain fieldset{border:0;padding:0;margin:0}main.plain legend{font-weight:600;font-size:15px;padding:0}
+main.plain .pick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;font-size:16px}main.plain .pick input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:#2459C4}
+main.plain .soft{color:#46507A}main.plain form p{margin:0}.actions{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:820px){.hero,header.hero{padding:26px 14px 0}header.hero .in{border-width:9px;border-radius:28px;padding:18px 18px 20px}
+  main{width:calc(100% - 28px);margin:26px auto 40px;border-width:9px;border-radius:28px;padding:20px 14px 30px}.card{padding:16px 14px}body{background-size:420px}}
+
+/* ---- the chill layer, matching the needlepoint home page ---- */
+:root{--bg:#FFFEFA;--panel:#FAF7EF;--line:#E6DFCC}
+h1,h2,h3,header.hero h1,.big{text-transform:none!important;font-stretch:105%!important;font-weight:750!important;letter-spacing:-.015em}
+header.hero h1{color:#212C56!important;font-size:clamp(26px,3vw,38px)}
+header.hero .in{background:#FFFEFA;border:1px solid #E6DFCC!important;border-radius:24px;box-shadow:0 2px 14px rgb(33 44 86/.05)}
+header.hero .beta{background:#FCE4ED;color:#A3134F;letter-spacing:0;font-weight:700}
+main{background:#FFFEFA;border:1px solid #E6DFCC!important;border-radius:24px;box-shadow:0 2px 14px rgb(33 44 86/.05)}
+.card{border:1px solid #E6DFCC;border-radius:18px;background:#FAF7EF}
+nav button{border:1px solid transparent;background:none}nav button.on{border-color:transparent;background:#E9EDF8}nav button.on:not(.done)::before{background:#FFFEFA}
+.drop{border:1.5px dashed #9AA3C2;border-radius:18px;background:#FFFEFA}.rights{border:1px solid #E6DFCC;background:#FFFEFA}
+.note,.warn,.good{border-width:1px}
+.methods button,.opts button,.chip{border-width:1.5px}.methods button.on,.opts button.on,.chip.on{border-color:#2F6FE4;background:#EEF2FC}
+.blackpaper{border-radius:18px}
+button.go,label.go,a.go,a.huge,button.huge{background:#FF8A57;border-radius:99px;font-weight:650}
+button.go:hover:not(:disabled),label.go:hover,a.go:hover,a.huge:hover,button.huge:hover{background:#FF9C70}
+button.alt,a.alt,.coffee a{border:1.5px solid #212C56;border-radius:99px}
+.header-band{background:#FFFEFA;border-bottom:1px solid #E6DFCC}.header-band a,.header-band .nav-link,.header-band .header-name,.nav-toggle{color:#212C56!important}
+.header-band .nav-link.active{border-color:#212C56}.header-band .cup{background:none;font-weight:600}.header-band .cup:hover{background:#FCE4ED}
+.header-band a:focus-visible,.nav-toggle:focus-visible{outline-color:#212C56}
+.site-foot{background:#FFFEFA;color:#4A5377;border-top:1px solid #E6DFCC}.site-foot strong,.site-foot a{color:#212C56!important}.site-foot a:focus-visible{outline-color:#212C56}
+/* same grid as the home page */
+header.hero,body.compact header.hero{padding:28px 0 0}header.hero .in{max-width:1120px;width:calc(100% - 40px);padding:24px 34px}
+main,body.compact main{max-width:1120px;margin:28px auto}main.plain{display:block;max-width:760px}body:has(main.plain) header.hero .in{max-width:760px}
+@media(max-width:820px){header.hero,body.compact header.hero{padding:16px 0 0}header.hero .in{width:calc(100% - 32px);padding:18px 20px}main,body.compact main{width:calc(100% - 32px);margin:16px auto}}
+@media(max-width:820px){.nav-links{background:#FFFEFA!important;border-bottom:1px solid #E6DFCC}}
+</style>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the page</a>
+<header class="header-band">
+  <a href="../" class="header-name">Juliana’s Needlepoint</a>
+  <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav" onclick="const n=document.getElementById('main-nav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);">&#9776;</button>
+  <nav class="nav-links" id="main-nav" aria-label="Main navigation">
+    <a href="../#tools" class="nav-link">Tools</a>
+    <a href="../rito/" class="nav-link">Reviews</a>
+    <a href="../files/" class="nav-link">Files</a>
+    <a href="../#patterns" class="nav-link">Patterns</a>
+  </nav>
+  <a class="cup" href="../coffee/" target="_blank" rel="noopener"><img src="../toile/mug_pink.webp" alt="">Buy me a coffee</a>
+</header>
+<section aria-label="Page title"><header class="hero"><div class="in"><h1>Accessibility</h1></div></header></section>
+<main class="plain" id="tool">
+<h2>Accessibility statement</h2>
+<p>I want everyone who loves needlepoint to be able to use these tools. This page covers the needlepoint pages on julianamapper.com: the main page, Rito Reviews, the files page, the pattern maker, the transfer maker, and the forms.</p>
+<h3>The goal</h3>
+<p>I'm working toward the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA. The tools are still in testing, and I don't claim they fully meet it yet.</p>
+<h3>What's in place</h3>
+<ul>
+  <li>You can choose files with a button instead of dragging them, and reach that button with a keyboard.</li>
+  <li>You can paint squares and move pin-pricks with the arrow keys.</li>
+  <li>Thread colors are listed by DMC number and name, not only by a color swatch.</li>
+  <li>Pages work at phone size, and scrolling animation is turned off if your device asks for less motion.</li>
+</ul>
+<h3>What still needs work</h3>
+<ul>
+  <li><strong>Charts are pictures.</strong> A screen reader hears a chart's size and thread list, but not what the design looks like.</li>
+  <li><strong>Checking the circles is visual.</strong> Before you print, someone needs to look at the four pin-pricks on the scan.</li>
+  <li><strong>Stitch Studio is hard to use without seeing the chart,</strong> and it's cramped on a phone.</li>
+  <li><strong>The PDFs are print files.</strong> They aren't tagged for screen readers.</li>
+  <li>The tools haven't been tested with a screen reader, or by people who use one, yet.</li>
+</ul>
+<h3>How it was checked</h3>
+<p>These pages were last checked on December 25, 2026, with an automated checker (axe) and keyboard tests, at computer and phone sizes. Automated checks don't catch everything.</p>
+<h3>Tell me about a problem</h3>
+<p>If something gets in your way, please tell me what page you were on and what happened. I'll do my best to fix it or help you another way.</p>
+<p class="actions"><a class="go" href="../feedback/?about=accessibility">Send feedback</a></p>
+</main>
+<footer class="site-foot">
+  <div><strong>Juliana McMillan-Wilhoit</strong><br>Free needlepoint tools</div>
+  <nav aria-label="Footer"><a href="../">Needlepoint</a><a href="../feedback/">Feedback</a><a href="../accessibility/">Accessibility</a><a href="../privacy/">Privacy</a><a href="../coffee/" target="_blank" rel="noopener">Buy me a coffee</a></nav>
+</footer>
+</body>
+</html>

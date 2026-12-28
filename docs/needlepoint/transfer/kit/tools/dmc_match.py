@@ -35,9 +35,11 @@ Usage:
 """
 
 import argparse
+import csv
 import json
 import sys
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 
@@ -256,7 +258,32 @@ def de2000(lab1, lab2):
                          + Rt * (dCp / Sc) * (dHp / Sh)))
 
 
-DMC_LAB = [(num, name, rgb, srgb_to_lab(rgb)) for num, name, rgb in DMC]
+
+
+def full_table():
+    """The whole DMC line: the curated rows above first (their RGB wins), then every other thread in dmc_full.csv.
+    A chart is stored as plain RGB, so a thread is recognized again by its color: two threads that share one RGB are
+    nudged one step apart, or a picked thread could come back as its twin."""
+    out, seen, have = [], set(), {"BLANC"}
+    rows = list(DMC)
+    path = Path(__file__).with_name("dmc_full.csv")
+    if path.is_file():
+        with open(path) as fh:
+            rows += [(r["id"].strip(), r["name"].strip(), (int(r["r"]), int(r["g"]), int(r["b"]))) for r in csv.DictReader(fh)]
+    for num, name, rgb in rows:
+        if num.upper() in have:
+            continue
+        have.add(num.upper())
+        rgb = tuple(rgb)
+        while rgb in seen:
+            rgb = (rgb[0], rgb[1], rgb[2] - 1 if rgb[2] else 1) if rgb[2] != 1 else (rgb[0], rgb[1] + (1 if rgb[1] < 128 else -1), rgb[2])
+        seen.add(rgb)
+        out.append((num, name, rgb))
+    return out
+
+
+DMC_ALL = full_table()
+DMC_LAB = [(num, name, rgb, srgb_to_lab(rgb)) for num, name, rgb in DMC_ALL]
 
 
 def nearest_dmc(rgb, n=3):

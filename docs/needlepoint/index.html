@@ -1,250 +1,127 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23376E5A'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia,serif'%20font-size='40'%20font-weight='700'%20fill='%23F7F5F0'%20text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Needlepoint tools | Juliana McMillan-Wilhoit</title>
-  <meta name="description" content="Free needlepoint tools: turn a picture or a Stitchly chart into a sublimation transfer that lines up hole for hole with your own scanned canvas." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://julianamapper.com/needlepoint/" />
-  <meta property="og:title" content="Needlepoint tools" />
-  <meta property="og:description" content="Picture or Stitchly chart in, print-ready sublimation transfer out. Free, and it runs in your browser." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
-  <style>
-    :root {
-      --ink:       #1C2826;
-      --body:      #4A5A54;
-      --accent:    #376E5A;
-      --light:     #8DB8A0;
-      --ground:    #F7F5F0;
-      --surface:   #FEFEFE;
-      --border:    #E0DDD8;
-      --hover:     #2D5A49;
-      --err-bg:    #fdeeee;
-      --err-ink:   #721c24;
-      --err-line:  #dc3545;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juliana’s Needlepoint</title>
+<meta name="description" content="Free needlepoint tools, thread reviews, and files to make, from Juliana McMillan-Wilhoit.">
+<link rel="canonical" href="https://julianamapper.com/needlepoint/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://julianamapper.com/needlepoint/">
+<meta property="og:title" content="Juliana’s Needlepoint"><meta property="og:description" content="Free needlepoint tools, thread reviews, and files to make, from Juliana McMillan-Wilhoit."><meta property="og:image" content="https://julianamapper.com/needlepoint/toile/canvas_on.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23376E5A'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia,serif'%20font-size='40'%20font-weight='700'%20fill='%23F7F5F0'%20text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#212C56}a:hover{color:#A3134F}
+a:focus-visible,summary:focus-visible{outline:3px solid #212C56;outline-offset:3px}
+.toile{background:linear-gradient(rgb(250 247 239/.8),rgb(250 247 239/.8)),#FAF7EF url(toile/tile.webp) top center/540px}
+.score{border-collapse:separate;border-spacing:0}
+.score tbody tr:first-child>*{border-top:0}
+summary{cursor:pointer}
 
-    *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-
-    body {
-      margin: 0;
-      background: var(--ground);
-      color: var(--ink);
-      font-family: "DM Sans", "Segoe UI", sans-serif;
-      line-height: 1.6;
-      padding-top: 58px;
-      overflow-x: hidden;
-    }
-
-    /* ── Header (shared chrome) ── */
-    .header-band {
-      background: #1C2826; padding: 0 2.5rem;
-      display: flex; justify-content: space-between; align-items: center;
-      height: 58px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    }
-    .header-name {
-      font-family: 'Fraunces', Georgia, serif;
-      font-weight: 700; font-size: 1.125rem;
-      color: #F7F5F0; letter-spacing: -0.01em; text-decoration: none;
-    }
-    .nav-links { display: flex; gap: 2rem; align-items: center; }
-    .nav-link {
-      color: rgba(247,245,240,0.65); text-decoration: none;
-      font-size: 0.8rem; font-weight: 600;
-      letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.2s ease;
-    }
-    .nav-link:hover { color: #F7F5F0; }
-    .nav-link.active { color: #F7F5F0; border-bottom: 1px solid rgba(247,245,240,0.5); padding-bottom: 1px; }
-    .nav-toggle {
-      display: none; background: none; border: none; cursor: pointer;
-      color: #F7F5F0; font-size: 1.5rem; padding: 0.25rem; line-height: 1;
-    }
-    .header-band a:focus-visible, .header-band button:focus-visible,
-    .site-footer a:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; border-radius: 4px; }
-
-    /* ── Footer (shared chrome) ── */
-    .site-footer { background: #1C2826; padding: 3.5rem 2.5rem 2rem; }
-    .footer-inner {
-      max-width: 960px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr 1fr;
-      gap: 2rem; align-items: start;
-      padding-bottom: 2.5rem; border-bottom: 1px solid rgba(247,245,240,0.12);
-    }
-    @media (max-width: 640px) { .footer-inner { grid-template-columns: 1fr; gap: 1.5rem; } }
-    .footer-brand { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1.125rem; font-weight: 700; color: #F7F5F0; margin-bottom: 0.4rem; }
-    .footer-brand-sub { font-size: 0.8rem; color: rgba(247,245,240,0.6); font-weight: 400; line-height: 1.6; }
-    .footer-nav-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(247,245,240,0.6); margin-bottom: 0.75rem; }
-    .footer-nav-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.25rem; }
-    .footer-nav-link { color: rgba(247,245,240,0.7); text-decoration: none; font-size: 0.875rem; font-weight: 400; transition: color 0.2s ease; }
-    .footer-nav-link:hover { color: #F7F5F0; }
-    .footer-contact-link { display: block; color: rgba(247,245,240,0.7); text-decoration: none; font-size: 0.875rem; font-weight: 400; margin-bottom: 0.5rem; transition: color 0.2s ease; }
-    .footer-contact-link:hover { color: #F7F5F0; }
-    .footer-tagline-row { max-width: 960px; margin: 2rem auto 0; text-align: center; }
-    .footer-tagline { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1rem; font-style: italic; color: rgba(247,245,240,0.5); }
-
-    @media (max-width: 720px) {
-      .header-band { padding: 0 1.25rem; }
-      .nav-toggle { display: block; }
-      .nav-links {
-        display: none;
-        position: fixed; top: 58px; left: 0; right: 0;
-        background: #1C2826; flex-direction: column; align-items: flex-start;
-        gap: 0; padding: 0.5rem 1.25rem 1.25rem;
-        border-bottom: 1px solid rgba(254,254,254,0.15);
-      }
-      .nav-links.open { display: flex; }
-      .nav-link { font-size: 0.85rem; padding: 0.7rem 0; width: 100%; }
-      .site-footer { padding: 3rem 1rem 2rem; }
-    }
-
-    /* ── Hero ── */
-    .page-hero {
-      background: var(--ink);
-      padding: 2.5rem 1rem 2rem;
-      text-align: left;
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-    }
-    .page-hero-inner { max-width: 860px; margin: 0 auto; }
-    @media (min-width: 1000px) { .page-hero-inner { max-width: 960px; } }
-    @media (min-width: 720px) { .page-hero { padding-left: 0; padding-right: 0; } .page-hero-inner { padding: 0 2.5rem; } }
-    .hero-eyebrow {
-      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.1em; color: var(--light); margin-bottom: 0.75rem;
-    }
-    .page-hero h1 {
-      font-family: "Fraunces", Georgia, serif;
-      font-size: clamp(1.75rem, 4.5vw, 2.4rem);
-      font-weight: 700; color: var(--surface);
-      letter-spacing: -0.03em; line-height: 1.12; margin: 0 0 1rem 0; text-wrap: balance;
-    }
-    .page-hero p { font-size: 1.05rem; color: rgba(255,255,255,0.75); line-height: 1.7; margin: 0; max-width: 640px; }
-    main { max-width: 960px; margin: 0 auto; padding: 2.5rem 1rem 3.5rem; }
-    @media (min-width: 720px) { main { padding: 2.5rem 2.5rem 3.5rem; } }
-    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
-    .tool { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;
-            display: flex; flex-direction: column; gap: .6rem; text-decoration: none; color: inherit;
-            box-shadow: 0 1px 3px rgba(28,40,38,.05); transition: border-color .2s, box-shadow .2s; }
-    a.tool:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(28,40,38,.08); }
-    a.tool:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }
-    .tool i { font-size: 1.8rem; color: var(--accent); }
-    .tool h2 { font-family: Fraunces, Georgia, serif; font-size: 1.35rem; margin: 0; color: var(--ink); }
-    .tool p { margin: 0; color: var(--body); }
-    .tool .go { margin-top: auto; padding-top: .5rem; font-weight: 600; color: var(--accent); }
-    .tool.soon { background: transparent; border-style: dashed; }
-    .tool.soon .go { color: var(--body); }
-    .badge { display: inline-block; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
-             background: #E8F1EC; color: var(--hover); border-radius: 999px; padding: .15rem .6rem; width: fit-content; }
-    .how { margin-top: 2.5rem; }
-    .how h2 { font-family: Fraunces, Georgia, serif; font-size: 1.35rem; color: var(--ink); margin: 0 0 .75rem; }
-    .how ol { margin: 0; padding-left: 1.25rem; color: var(--body); }
-    .how li { margin-bottom: .4rem; }
-  .beta{display:inline-block;vertical-align:middle;margin-left:.45em;font:700 14px/1 "DM Sans","Segoe UI",sans-serif;letter-spacing:.08em;background:#F2A93B;color:#1C2826;border-radius:999px;padding:6px 11px}
-</style>
+.skip{position:fixed;left:12px;top:-80px;z-index:9;background:#fff;padding:14px 20px;border-radius:10px;font:700 17px Archivo,sans-serif}.skip:focus{top:8px}
+[id]{scroll-margin-top:20px}button:focus-visible,input:focus-visible{outline:3px solid #212C56;outline-offset:3px}
+.pic{background:#FAF7EF;border:1px solid #E6DFCC;border-radius:14px;width:100%;box-sizing:border-box;aspect-ratio:19/12;position:relative;overflow:hidden}.pic img{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain}</style>
 </head>
 <body>
-
-  <header class="header-band" role="banner">
-    <div style="display:flex;align-items:baseline;">
-      <a href="../index.html" class="header-name">Juliana McMillan-Wilhoit</a>
-    </div>
-    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav" onclick="const n=document.getElementById('main-nav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);">&#9776;</button>
-    <nav class="nav-links" id="main-nav" aria-label="Main navigation">
-      <a href="../index.html" class="nav-link">Home</a>
-      <a href="../work.html" class="nav-link">Work</a>
-      <a href="../thinking.html" class="nav-link">How I Think</a>
-      <a href="../about.html" class="nav-link">About</a>
-      <a href="../tools.html" class="nav-link">Tools</a>
-      <a href="mailto:juliana@fandtlabs.com" class="nav-link" style="color:rgba(254,254,254,0.9);border:1px solid rgba(254,254,254,0.3);padding:0.3rem 0.75rem;border-radius:6px;">Contact</a>
-      <a href="../Juliana_McMillan-Wilhoit_Resume.pdf" download class="nav-link" style="color:rgba(254,254,254,0.9);background:rgba(254,254,254,0.1);padding:0.3rem 0.75rem;border-radius:6px;display:inline-flex;align-items:center;gap:0.35rem;"><i class="ti ti-download" style="font-size:0.9rem;" aria-hidden="true"></i>Resume</a>
-    </nav>
-  </header>
-
-  <section class="page-hero">
-    <div class="page-hero-inner">
-      <div class="hero-eyebrow">Needlepoint</div>
-      <h1>Needlepoint tools <span class="beta">BETA</span></h1>
-      <p>Print your design straight onto a blank needlepoint canvas, lined up with the actual holes, so every color lands on its stitch. Free, and everything runs in your browser. Nothing is uploaded.</p>
-      <p style="margin-top:.9rem;color:#fff"><strong>Still in testing.</strong> Check your chart and your printout before you use them on canvas.</p>
-    </div>
-  </section>
-
-  <main>
-    <div class="tools">
-      <a class="tool" href="pattern/">
-        <i class="ti ti-grid-dots" aria-hidden="true"></i>
-        <span class="badge">Beta</span>
-        <h2>Pattern maker</h2>
-        <p>Turn a picture into a clean stitch chart. Stitch Studio walks you through fixes: broken diagonal lines, look-alike colors, thin lettering. Then download it as a Stitchly file.</p>
-        <span class="go">Open the pattern maker →</span>
-      </a>
-      <a class="tool" href="transfer/">
-        <i class="ti ti-printer" aria-hidden="true"></i>
-        <span class="badge">Beta</span>
-        <h2>Transfer maker</h2>
-        <p>Bring a picture or a finished Stitchly chart, plus a 600 DPI scan of your taped blank canvas. You get a mirrored print file for sublimation transfer paper, with targets that line it up hole for hole.</p>
-        <span class="go">Open the transfer maker →</span>
-      </a>
-      <a class="tool" href="size-card/needlepoint-size-card.pdf" target="_blank" rel="noopener">
-        <i class="ti ti-ruler-2" aria-hidden="true"></i>
-        <span class="badge">Printable</span>
-        <h2>Size card</h2>
-        <p>See how big a design will really be. True-size circles, ovals, squares and rectangles, plus a ruler, with stitch counts for 13 and 18 mesh. Print one side at Actual Size (100%), then fold it in half with the printing on the outside.</p>
-        <span class="go">Open the size card (PDF) →</span>
-      </a>
-      <a class="tool" href="rito/">
-        <i class="ti ti-needle-thread" aria-hidden="true"></i>
-        <span class="badge">New</span>
-        <h2>Rito Reviews</h2>
-        <p>A big box of yarn and threads from Rito, and what I think of each one for needlepoint.</p>
-        <span class="go">See the reviews →</span>
-      </a>
-
-    </div>
-
-    <section class="how">
-      <h2>How it works</h2>
-      <ol>
-        <li>Make your chart in the pattern maker, or bring one you made in Stitchly.</li>
-        <li>Tape your blank canvas and mark four pin-pricks, then scan it at 600 DPI on a black sheet.</li>
-        <li>The transfer maker paints your chart onto that scan, so it fits your canvas exactly.</li>
-        <li>Print on sublimation paper, line up the targets with your pin-pricks, and press.</li>
-      </ol>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <div class="footer-brand">Juliana McMillan-Wilhoit</div>
-        <div class="footer-brand-sub">Chief Product Officer &amp; Co-Founder, F&amp;T Labs<br />Northern Illinois</div>
-      </div>
-      <div>
-        <div class="footer-nav-label">Pages</div>
-        <div class="footer-nav-links">
-          <a href="../index.html" class="footer-nav-link">Home</a>
-          <a href="../work.html" class="footer-nav-link">Work</a>
-          <a href="../thinking.html" class="footer-nav-link">How I Think</a>
-          <a href="../about.html" class="footer-nav-link">About</a>
-          <a href="../references.html" class="footer-nav-link">References</a>
-          <a href="../tools.html" class="footer-nav-link">Tools</a>
-        </div>
-      </div>
-      <div>
-        <div class="footer-nav-label">Get in touch</div>
-        <a href="mailto:juliana@fandtlabs.com" class="footer-contact-link">Get in touch →</a>
-        <a href="https://linkedin.com/in/julianamapper" target="_blank" rel="noopener noreferrer" class="footer-contact-link">LinkedIn → julianamapper</a>
-      </div>
-    </div>
-    <div class="footer-tagline-row">
-      <div class="footer-tagline">Free tools for needlepoint makers. Everything runs in your browser.</div>
-    </div>
-  </footer>
-
+<a class="skip" href="#page">Skip to the page</a>
+<div class="toile" style="min-height: 100vh; color: #212C56; font-family: Archivo, 'Segoe UI', sans-serif; font-stretch: 105%">
+<header style="background: #FFFEFA; border-bottom: 1px solid #E6DFCC; padding: 8px clamp(16px, 4vw, 48px)">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 28px; font-size: 17px">
+<a href="./" style="display: inline-flex; align-items: center; min-height: 48px; font-weight: 750; font-size: 19px; color: #212C56; text-decoration: none">Juliana’s Needlepoint</a>
+<nav aria-label="Needlepoint" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px"><a href="./#tools" style="display: inline-flex; align-items: center; min-height: 44px; color: #212C56; font-weight: 500; text-decoration: none; text-underline-offset: 6px">Tools</a><a href="rito/" style="display: inline-flex; align-items: center; min-height: 44px; color: #212C56; font-weight: 500; text-decoration: none; text-underline-offset: 6px">Reviews</a><a href="files/" style="display: inline-flex; align-items: center; min-height: 44px; color: #212C56; font-weight: 500; text-decoration: none; text-underline-offset: 6px">Files</a><a href="./#patterns" style="display: inline-flex; align-items: center; min-height: 44px; color: #212C56; font-weight: 500; text-decoration: none; text-underline-offset: 6px">Patterns</a><a href="coffee/" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #212C56; font-weight: 600; text-decoration: none"><img src="toile/mug_pink.webp" alt="" style="height: 30px; width: auto">Buy me a coffee</a></nav>
+</div>
+</header>
+<main id="page" style="max-width: 1120px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); display: flex; flex-direction: column; gap: 28px">
+<section  style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 48px; align-items: center">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 22px; ">
+<h1 style="margin: 0; font-size: clamp(27px, 3.4vw, 43px); line-height: 1.08; font-weight: 750; letter-spacing: -0.02em; text-wrap: balance">Welcome to<br>Juliana’s Needlepoint</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">I build free tools for making your own canvases, test affordable threads, and share patterns to stitch.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<a href="print/" style="background: #FF8A57; border: 1.5px solid #FF8A57; color: #212C56; display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">Print your own canvas</a>
+<a href="rito/" style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">See the reviews</a>
+</div>
+</div>
+<img src="pics/frame.png" alt="A needlepoint canvas on stretcher bars with a pink heart, half stitched" style="display: block; width: 100%; max-width: 340px; height: auto; justify-self: center">
+</div>
+</section>
+<section id="tools" style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; ">
+<h2 style="margin: 0; font-size: clamp(27px, 2.8vw, 36px); line-height: 1.15; font-weight: 750; letter-spacing: -0.015em; text-wrap: balance">Tools</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">They’re all free. The pattern maker and transfer maker are still in beta.</p>
+</div>
+<div style="margin-top: 28px; background: #E9EDF8; border-radius: 18px; padding: clamp(20px, 3vw, 36px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 36px; align-items: center">
+<img src="toile/canvas_on.webp" alt="A pink heart printed on needlepoint canvas, with every color ending at a hole" style="display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; ">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 14px; ">
+<p style="margin: 0; font-size: 17px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; font-weight: 650">Transfer maker</p>
+<h3 style="margin: 0; font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Get stitch-aligned prints at home</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">It fits your design to the real holes in your canvas, so every stitch gets one color. No sublimation printer? Print it on regular paper and trace it.</p>
+<a href="print/" style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">See how it works</a>
+</div>
+</div>
+<div style="margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px; ">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; ">
+<img src="pics/s2.png" alt="A pink heart as a stitch chart" style="display: block; width: 100%; aspect-ratio: 19 / 12; object-fit: cover; border-radius: 14px; ">
+<h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Pattern maker</h3>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">Turn a picture into a stitch chart. You can use it in the transfer maker or stitch from it.</p>
+<div style="margin-top: auto; padding-top: 6px"><a href="pattern/" style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">Make a pattern</a></div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; ">
+<img src="toile/home_ruler.webp" alt="Part of the printable ruler, marked in inches and stitches" style="display: block; width: 100%; aspect-ratio: 19 / 12; object-fit: cover; border-radius: 14px; border: 1px solid #E6DFCC; box-sizing: border-box; object-position: left top">
+<h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Stitch ruler</h3>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">A printable ruler that counts in stitches, for 13 and 18 mesh. See how big a design will be before you start.</p>
+<div style="margin-top: auto; padding-top: 6px"><a href="size-card/needlepoint-size-card.pdf" style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">Get the ruler (PDF)</a></div>
+</div>
+</div>
+</section>
+<section id="reviews" style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; ">
+<h2 style="margin: 0; font-size: clamp(27px, 2.8vw, 36px); line-height: 1.15; font-weight: 750; letter-spacing: -0.015em; text-wrap: balance">Reviews</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">In Rito Reviews, I’m testing a big box of yarn to see what works for needlepoint. Each one gets a score for coverage, stitchability, and affordability.</p>
+</div>
+<div style="margin: 28px 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 32px; ">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 22px; align-items: center"><a href="https://www.tiktok.com/@mappergal/video/7724145528371563790" target="_blank" rel="noopener" aria-label="Watch episode 2, Järbo Lady, on TikTok" style="position: relative; display: block; "><img src="pics/cover2.jpg" alt="" style="display: block; width: 100%; aspect-ratio: 10 / 11; object-fit: cover; object-position: top; border-radius: 14px"><span style="position: absolute; right: 12px; top: 12px; width: 52px; height: 52px; border-radius: 99px; background: #FFFEFA; display: flex; align-items: center; justify-content: center"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2v18l15-9z" fill="#212C56"></path></svg></span></a><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; ">
+<p style="margin: 0; font-size: 16px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; color: #4A5377">Episode 2</p>
+<h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Järbo Lady</h3>
+<span style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 99px; background: #FCE4ED; color: #A3134F; font-size: 16px; font-weight: 700">8.0 out of 10</span>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">Good coverage at 1.1¢ a yard, but it’s really fluffy.</p>
+</div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 22px; align-items: center"><a href="https://www.tiktok.com/@mappergal/video/7723845095933644046" target="_blank" rel="noopener" aria-label="Watch episode 1, Creativ Company sock wool, on TikTok" style="position: relative; display: block; "><img src="pics/cover1.jpg" alt="" style="display: block; width: 100%; aspect-ratio: 10 / 11; object-fit: cover; object-position: top; border-radius: 14px"><span style="position: absolute; right: 12px; top: 12px; width: 52px; height: 52px; border-radius: 99px; background: #FFFEFA; display: flex; align-items: center; justify-content: center"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2v18l15-9z" fill="#212C56"></path></svg></span></a><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; ">
+<p style="margin: 0; font-size: 16px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; color: #4A5377">Episode 1</p>
+<h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Creativ Company sock wool</h3>
+<span style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 99px; background: #FCE4ED; color: #A3134F; font-size: 16px; font-weight: 700">9.8 out of 10</span>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">It stitched beautifully on 13 mesh. Definitely a buy again.</p>
+</div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<a href="rito/" style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">See all the yarns</a>
+<a href="https://www.tiktok.com/@mappergal" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">More needlepoint videos on TikTok</a>
+</div>
+</section>
+<section id="files" style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px"><h2 style="margin: 0; font-size: clamp(27px, 2.8vw, 36px); line-height: 1.15; font-weight: 750; letter-spacing: -0.015em; text-wrap: balance">Files</h2><p style="margin: 0; font-size: 18px; line-height: 1.55; max-width: 62ch">Finishing pieces to cut or print yourself. They’re free for personal use.</p></div>
+<div style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px"><div class="pic"><img src="files/img/tags_home.png" alt="Scalloped bag tags in a circle, a square, and a heart"></div><h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Bag tags</h3><p style="margin: 0; font-size: 17px; line-height: 1.55; max-width: 62ch; text-wrap: pretty">Laser cutter files in four shapes, with 1, 2, or 2.5 in openings.</p><div style="margin-top: auto; padding-top: 6px"><a href="files/#bag-tags"  style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">Pick a bag tag</a></div></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px"><div class="pic"><img src="files/img/coaster_parts.png" alt="The coaster’s layers: frame, clear acrylic, stitched canvas, and back"></div><h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Self-finishing coaster</h3><p style="margin: 0; font-size: 17px; line-height: 1.55; max-width: 62ch; text-wrap: pretty">A 3D-printed frame with a back that snaps in. No sewing.</p><div style="margin-top: auto; padding-top: 6px"><a href="files/#coaster"  style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">Get the coaster</a></div></div>
+</div></section>
+<section id="patterns" style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; ">
+<h2 style="margin: 0; font-size: clamp(27px, 2.8vw, 36px); line-height: 1.15; font-weight: 750; letter-spacing: -0.015em; text-wrap: balance">Patterns</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; ">My own designs, charted and ready to stitch. The first ones are coming soon.</p>
+</div>
+</section>
+<section aria-label="Buy me a coffee" style="background: #FCE4ED; border: 1px solid #F3C6D7; border-radius: 24px; padding: clamp(22px, 3vw, 34px) clamp(24px, 4vw, 52px); display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px">
+<img src="toile/mug_pink.webp" alt="" loading="lazy" style="height: 84px; width: auto">
+<div style="flex: 1 1 320px"><h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 750">Did this save you a few hours or a few bucks?</h2><p style="margin: 6px 0 0; font-size: 17px; line-height: 1.55">We want to make needlepoint accessible, so the tools and files are free.</p></div>
+<a href="coffee/"  style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">Buy me a coffee</a></section>
+</main>
+<footer style="background: #FFFEFA; border-top: 1px solid #E6DFCC; padding: 36px clamp(16px, 4vw, 48px)">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px">
+<img src="toile/ndlpt_letters.webp" alt="NDLPT, in letters filled with needles, thread, and scissors" style="width: 170px; height: auto">
+<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 0 26px"><a href="../" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">Juliana’s main site</a><a href="feedback/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">Feedback</a><a href="accessibility/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">Accessibility</a><a href="privacy/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">Privacy</a></nav>
+</div>
+</footer>
+</div>
 </body>
 </html>

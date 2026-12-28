@@ -95,6 +95,9 @@ HTML_TEMPLATE = r"""<!doctype html>
     font-size: 12.5px; display: flex; align-items: center; gap: 10px;
     padding: 0 12px; white-space: nowrap; overflow: hidden;
   }
+  #zoomFloat { position: absolute; right: 22px; bottom: 44px; display: flex; gap: 4px; }
+  #zoomFloat button { min-width: 44px; min-height: 44px; font-weight: 700; font-size: 16px; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.3); }
+  :focus-visible { outline: 3px solid #2266ee; outline-offset: 2px; }
   #statusBar .sw { width: 14px; height: 14px; border: 1px solid #fff8; border-radius: 3px; flex: 0 0 auto; }
   #statusBar .dim { color: #b9b6aa; }
   #sidebar {
@@ -214,7 +217,8 @@ HTML_TEMPLATE = r"""<!doctype html>
   .mergebox .mrow button { text-align: left; font-size: 12px; padding: 5px 8px; }
   #previewBar { margin-top: 8px; background: #fff4e0; border: 1px solid #e8c27a; border-radius: 7px; padding: 7px 9px; font-size: 12px; }
   label.chk { display: flex; align-items: center; gap: 7px; font-size: 12.5px; padding: 2px 0; cursor: pointer; }
-  input[type=range] { width: 100%; }
+  label.chk input { width: 24px; height: 24px; margin: 0; flex: 0 0 auto; }
+  input[type=range] { width: 100%; min-height: 24px; }
   /* ---- threads (swap / pin) ---- */
   .colorline { font-size: 12.5px; background: #eef6ee; border: 1px solid #b9d8b9; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
   .th-row { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-top: 1px solid #eeece5; }
@@ -244,11 +248,12 @@ HTML_TEMPLATE = r"""<!doctype html>
 </head>
 <body>
 <div id="app">
-  <div id="canvasArea">
-    <div id="canvasWrap"><canvas id="chart"></canvas></div>
-    <div id="statusBar"><span class="dim">Hover a cell for its row, column and color.</span></div>
+  <div id="canvasArea" role="main" aria-label="Chart">
+    <div id="canvasWrap"><canvas id="chart" tabindex="0" role="application" aria-label="Stitch chart. Arrow keys move from square to square; Enter paints with the loaded color, or selects the square."></canvas></div>
+    <div id="zoomFloat"><button id="zfOut" aria-label="Zoom out">&minus;</button><button id="zfFit">Fit</button><button id="zfIn" aria-label="Zoom in">+</button></div>
+    <div id="statusBar" role="status"><span class="dim">Point at a square, or tap it, to see its row, column and color.</span></div>
   </div>
-  <div id="sidebar">
+  <div id="sidebar" role="complementary" aria-label="Chart tools">
     <div id="sideHead">
       <h1 id="titleText">__PAGE_TITLE__</h1>
       <div class="meta" id="metaText"></div>
@@ -268,7 +273,7 @@ HTML_TEMPLATE = r"""<!doctype html>
           <div class="help" id="emptyMsg"></div>
         </section>
         <section id="reviewMain">
-          <h2>Needlepoint Check <span style="text-transform:none;letter-spacing:0">(compares every change to the original; nothing changes until you click Apply)</span></h2>
+          <h2>Needlepoint Check <span style="text-transform:none;letter-spacing:0">(compares the chart to your picture; nothing changes until you click Apply)</span></h2>
           <div id="progressText"></div>
           <div id="progressBar"><div id="progressFill"></div></div>
           <div class="help" id="tierNote" style="margin-top:2px"></div>
@@ -305,7 +310,7 @@ HTML_TEMPLATE = r"""<!doctype html>
           </div>
         </section>
         <section id="listSection">
-          <h2>All findings</h2>
+          <h2>Everything it checked</h2>
           <div id="findList" style="display:flex;flex-direction:column;gap:6px"></div>
         </section>
       </div>
@@ -314,23 +319,29 @@ HTML_TEMPLATE = r"""<!doctype html>
       <div class="pane" id="pane-edit">
         <div id="brushBanner"></div>
         <section>
-          <h2>Selection (<span id="selCount">0</span> cells)</h2>
+          <h2>Selection (<span id="selCount">0</span> squares)</h2>
           <div class="row"><button id="selSameBoxBtn">Select same color in box</button></div>
           <div class="row" style="margin-top:6px;"><button id="selSameAllBtn">Select all of this color (whole chart)</button></div>
           <div class="help" style="margin-top:6px;">
-            Click = select one cell &middot; drag = rectangle select &middot;
+            Click = select one square &middot; drag = rectangle select &middot;
             <kbd>Shift</kbd>+click/drag = add to selection &middot; <kbd>Esc</kbd> clears
           </div>
           <div class="help" style="margin-top:6px;">
-            <b>Eyedropper:</b> right-click (two-finger click) any cell to pick up its
+            <b>Eyedropper:</b> right-click (two-finger click) any square to pick up its
             color (paints the selection too, if one is active). The color STAYS loaded as a
             <b>brush</b>: every click / drag then paints with it. <kbd>Esc</kbd> puts the
             brush down and goes back to selecting.
           </div>
         </section>
         <section>
-          <h2>Palette (click to arm / paint selection)</h2>
+          <h2>DMC colors</h2>
+          <div class="help" style="margin-bottom:6px">Click a color, then click or drag on the chart to paint with it.</div>
           <div id="palette"></div>
+          <button id="addDmcBtn" style="margin-top:8px;width:100%;padding:9px" aria-expanded="false">+ Add a DMC color</button>
+          <div id="addDmc" class="th-swap" style="display:none;margin-top:8px">
+            <input type="search" id="addSearch" placeholder="DMC number or name (e.g. 321, pink)" aria-label="Search DMC colors">
+            <div class="th-list" id="addList"></div>
+          </div>
         </section>
         <section>
           <h2>Edit history</h2>
@@ -342,10 +353,10 @@ HTML_TEMPLATE = r"""<!doctype html>
         </section>
         <section>
           <h2>Save</h2>
-          <div id="dirtyBanner"><span id="dirtyCount">0</span> cell(s) changed from original<span id="dirtyThreads"></span></div>
+          <div id="dirtyBanner"><span id="dirtyCount">0</span> square(s) changed from original<span id="dirtyThreads"></span></div>
           <div id="autosaveNote">Autosaved in this browser (edits and review progress) -- a reload keeps them.</div>
           <div class="row" style="margin-top:8px;"><button class="primary" id="downloadBtn">Download edited cells JSON</button></div>
-          <div class="help" style="margin-top:8px;">Then tell Claude: <b>apply my edits</b>. (It runs this; it files a numbered version, keeps a before copy, exports, counts what changed and opens the check.)</div>
+          <div class="help" id="saveHelp" style="margin-top:8px;">Then tell Claude: <b>apply my edits</b>. (It runs this; it files a numbered version, keeps a before copy, exports, counts what changed and opens the check.)</div>
           <div id="cmdBox"></div>
           <div class="row" style="margin-top:6px;"><button id="copyCmdBtn">Copy command</button></div>
         </section>
@@ -365,8 +376,7 @@ HTML_TEMPLATE = r"""<!doctype html>
           <div class="colorline" id="colorLine" style="display:none"></div>
           <div class="help" style="margin-bottom:6px">Every thread in this chart: DMC match and stitch count.
             <b>Swap</b> replaces a color everywhere with a thread you choose (nearest matches first<span id="stashHint"></span>).
-            <b>Pin</b> keeps a color fixed when the chart is converted again (<code>image_to_chart.py --pin-from</code>). Both are undoable
-            (Ctrl+Z) and are saved in the downloaded JSON.</div>
+            <b>Pin</b> keeps a color fixed if the picture is charted again. Ctrl+Z undoes either one.</div>
           <div id="threadList"></div>
         </section>
       </div>
@@ -392,7 +402,7 @@ HTML_TEMPLATE = r"""<!doctype html>
               <label class="chk"><input type="radio" name="gmode" value="under"> Under (bare canvas see-through)</label>
             </div>
             <div class="help">Opacity of the original: <b id="ghostOpLbl">50%</b></div>
-            <input type="range" id="vGhostOp" min="0" max="100" value="50">
+            <input type="range" id="vGhostOp" aria-label="How strongly the original shows" min="0" max="100" value="50">
           </div>
           <div class="help" id="ghostNone" style="display:none">No source image is attached to this chart. Re-run chart_resample.py, or open with <code>--source IMG --box L,T,R,B</code>.</div>
         </section>
@@ -691,13 +701,11 @@ function updateStatus() {
   const bar = document.getElementById("statusBar");
   let cell = hoverCell;
   if (!cell && selection.size === 1) { const [r, c] = [...selection][0].split(",").map(Number); cell = { r, c }; }
-  if (!cell) { bar.innerHTML = `<span class="dim">Hover a cell for its row, column and color.</span>`; return; }
+  if (!cell) { bar.innerHTML = `<span class="dim">Point at a square, or tap it, to see its row, column and color.</span>`; return; }
   const i = cells[cell.r][cell.c];
-  const p = DATA.palette[i];
-  const chg = cells[cell.r][cell.c] !== original[cell.r][cell.c] ? ` <span class="dim">(was ${escapeHtml(DATA.palette[original[cell.r][cell.c]].name)})</span>` : "";
+  const chg = cells[cell.r][cell.c] !== original[cell.r][cell.c] ? ` <span class="dim">(was ${escapeHtml(colorName(original[cell.r][cell.c]))})</span>` : "";
   bar.innerHTML = `<b>Row ${cell.r + 1}, col ${cell.c + 1}</b><span class="sw" style="background:${rgbStr(i)}"></span>` +
-    `<span>${escapeHtml(p.name)}${BARE[i] ? " (bare canvas)" : ""}</span><span class="dim">|</span><span>${escapeHtml(dmcText(i))}</span>` +
-    `<span class="dim">|</span><span class="dim">palette #${i + 1}</span>${chg}`;
+    `<span>${escapeHtml(colorName(i))}</span>${chg}`;
 }
 
 // ---------------------------------------------------------------- mouse
@@ -770,14 +778,36 @@ function setZoom(px) {
 }
 function zoomIn() { setZoom(Math.min(48, Math.max(cellPx + 1, Math.round(cellPx * 1.25)))); }
 function zoomOut() { setZoom(Math.max(4, Math.min(cellPx - 1, Math.round(cellPx / 1.25)))); }
-function updateZoomLabel() { document.getElementById("zoomLabel").textContent = cellPx + "px/cell"; }
+function updateZoomLabel() { document.getElementById("zoomLabel").textContent = Math.round(100 * cellPx / 20) + "%"; }
 document.getElementById("zoomInBtn").addEventListener("click", zoomIn);
 document.getElementById("zoomOutBtn").addEventListener("click", zoomOut);
 function fitAll() {
   const px = Math.floor(Math.min((wrap.clientWidth - 24 - 2 * M) / NC, (wrap.clientHeight - 24 - 2 * M) / NR));
   cellPx = Math.max(4, Math.min(48, px)); updateZoomLabel(); render(); wrap.scrollLeft = 0; wrap.scrollTop = 0;
 }
-document.getElementById("fitBtn").addEventListener("click", fitAll);
+for (const id of ["fitBtn", "zfFit"]) document.getElementById(id).addEventListener("click", fitAll);
+document.getElementById("zfIn").addEventListener("click", zoomIn);
+document.getElementById("zfOut").addEventListener("click", zoomOut);
+// keyboard: arrows walk the chart, Enter or Space paints (or selects)
+canvas.addEventListener("keydown", e => {
+  const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+  if (step) {
+    e.preventDefault();
+    const at = hoverCell || { r: 0, c: -1 + (step[1] ? 0 : 1) };
+    hoverCell = { r: Math.max(0, Math.min(NR - 1, at.r + step[0])), c: Math.max(0, Math.min(NC - 1, at.c + step[1])) };
+    const x = hoverCell.c * cellPx + M + 12, y = hoverCell.r * cellPx + M + 12;
+    if (x < wrap.scrollLeft + 40) wrap.scrollLeft = x - 40; else if (x > wrap.scrollLeft + wrap.clientWidth - 60) wrap.scrollLeft = x - wrap.clientWidth + 60;
+    if (y < wrap.scrollTop + 40) wrap.scrollTop = y - 40; else if (y > wrap.scrollTop + wrap.clientHeight - 60) wrap.scrollTop = y - wrap.clientHeight + 60;
+    updateStatus(); render(); return;
+  }
+  if ((e.key === "Enter" || e.key === " ") && hoverCell) {
+    e.preventDefault();
+    if (armedIndex === null) { finalizeDrag(hoverCell, hoverCell, e.shiftKey); return; }
+    stroke = []; brushCell(hoverCell);
+    if (stroke.length) { history.push(stroke); redoStack = []; }
+    stroke = null; afterEdit();
+  }
+});
 
 // ---------------------------------------------------------------- selection helpers
 function selectSameColorInBox() {
@@ -799,9 +829,9 @@ document.getElementById("selSameAllBtn").addEventListener("click", selectAllOfCo
 function updateBrushBanner() {
   const b = document.getElementById("brushBanner");
   if (armedIndex === null) { b.style.display = "none"; canvas.style.cursor = ""; return; }
-  const p = DATA.palette[armedIndex];
+  const p = DATA.palette[armedIndex], pn = colorName(armedIndex);
   b.innerHTML = `<span class="bsw" style="background:rgb(${p.rgb.join(",")})"></span>Brush: ` +
-    escapeHtml(p.name) + `<div class="help" style="font-weight:400">click / drag paints &middot; ` +
+    escapeHtml(pn) + `<div class="help" style="font-weight:400">click / drag paints &middot; ` +
     `right-click picks a new color &middot; Shift+drag selects &middot; <kbd>Esc</kbd> stops</div>`;
   b.style.display = "block";
   canvas.style.cursor = "crosshair";
@@ -853,6 +883,7 @@ document.getElementById("redoBtn").addEventListener("click", redo);
 function resetAll() {
   if (!confirm("Reset ALL edits (cells, swapped threads, pins and review decisions) back to the original chart? This cannot be undone.")) return;
   cells = original.map(row => row.slice());
+  DATA.palette.length = ORIG_PAL.length;                       // added colors go too
   ORIG_PAL.forEach((v, i) => setPal(i, v));
   pinned.clear(); ORIG_PINS.forEach(i => pinned.add(i));
   history = []; redoStack = [];
@@ -889,7 +920,7 @@ function autosave() {
 }
 function threadEdits() {
   let swaps = 0, pinsChanged = 0;
-  DATA.palette.forEach((p, i) => { if (p.rgb.join() !== ORIG_PAL[i].rgb.join()) swaps++; if (pinned.has(i) !== ORIG_PINS.has(i)) pinsChanged++; });
+  DATA.palette.forEach((p, i) => { if (ORIG_PAL[i] && p.rgb.join() !== ORIG_PAL[i].rgb.join()) swaps++; if (pinned.has(i) !== ORIG_PINS.has(i)) pinsChanged++; });
   return { swaps, pinsChanged };
 }
 function updateDirty() {
@@ -914,6 +945,45 @@ function updateSelectionUI() {
   render();
 }
 
+// what a color is called everywhere in the Edit tab: its DMC thread, or "Bare canvas" for the white background
+function colorName(i) { return BARE[i] ? (/background|bare canvas/i.test(DATA.palette[i].name) ? "Bare canvas" : DATA.palette[i].name) : threadLabel(i).main; }
+
+// Add a DMC color that isn't in the chart yet: it joins the palette and becomes the brush. Unused ones vanish on save.
+function addDmcColor(t) {
+  const have = DATA.palette.findIndex((p, i) => !BARE[i] && p.rgb.join() === [t[2], t[3], t[4]].join());
+  let i = have;
+  if (i < 0) {
+    const rgb = [t[2], t[3], t[4]];
+    DATA.palette.push({ name: `${t[0]} ${t[1]}`, rgb, dmc: { num: t[0], dmc_name: t[1], rgb: rgb.slice(), de: 0 } });
+    i = DATA.palette.length - 1;
+    updateBare();
+  }
+  toggleAdd(false);
+  armOrPaint(i); renderThreads(); updateDirty();
+}
+function renderAddList() {
+  const q = document.getElementById("addSearch").value.trim().toLowerCase(), list = document.getElementById("addList");
+  // no search: grays first, then around the color wheel, light to dark, like a color card
+  const hue = k => { const [L, a, b] = DMC_LAB[k]; return Math.hypot(a, b) < 8 ? -1 : Math.floor(((Math.atan2(b, a) * 180 / Math.PI + 360) % 360) / 20); };
+  const hits = DMC_TABLE.map((t, k) => k).filter(k => !DMC_TABLE[k].slice(2).every(v => v >= 245))
+    .filter(k => !q || `dmc ${DMC_TABLE[k][0]} ${DMC_TABLE[k][1]}`.toLowerCase().includes(q))
+    .sort((a, b) => q ? (DMC_TABLE[b][0].toLowerCase() === q) - (DMC_TABLE[a][0].toLowerCase() === q) || hue(a) - hue(b) || DMC_LAB[b][0] - DMC_LAB[a][0] : hue(a) - hue(b) || DMC_LAB[b][0] - DMC_LAB[a][0]);
+  list.innerHTML = hits.map(k => { const t = DMC_TABLE[k]; return `<div class="th-opt" role="button" tabindex="0" data-k="${k}"><i style="background:rgb(${t[2]},${t[3]},${t[4]})"></i><span class="n"><b>${escapeHtml(t[0])}</b> ${escapeHtml(t[1])}</span></div>`; }).join("")
+    || `<div class="help" style="padding:6px 8px">No DMC color matches that.</div>`;
+  list.scrollTop = 0;
+}
+function toggleAdd(on) {
+  document.getElementById("addDmc").style.display = on ? "block" : "none";
+  document.getElementById("addDmcBtn").setAttribute("aria-expanded", on);
+  if (on) { document.getElementById("addSearch").value = ""; renderAddList(); document.getElementById("addSearch").focus(); }
+}
+document.getElementById("addDmcBtn").addEventListener("click", () => toggleAdd(document.getElementById("addDmc").style.display === "none"));
+document.getElementById("addSearch").addEventListener("input", renderAddList);
+for (const ev of ["click", "keydown"]) document.getElementById("addList").addEventListener(ev, e => {
+  const o = e.target.closest(".th-opt");
+  if (o && (ev === "click" || e.key === "Enter")) addDmcColor(DMC_TABLE[+o.dataset.k]);
+});
+
 const HOTKEYS = "123456789abcdef";
 function renderPaletteUI() {
   const container = document.getElementById("palette");
@@ -927,10 +997,12 @@ function renderPaletteUI() {
     const label = document.createElement("div");
     label.className = "swatch-label";
     const hk = i < HOTKEYS.length ? HOTKEYS[i] : "";
-    label.innerHTML = `<span class="swatch-name">${escapeHtml(p.name)}</span>` +
+    label.innerHTML = `<span class="swatch-name" title="${escapeHtml(p.name)}">${escapeHtml(colorName(i))}</span>` +
       (hk ? `<span class="swatch-hotkey">${hk}</span>` : "") + `<span class="swatch-count">0 st</span>`;
     row.appendChild(sw); row.appendChild(label);
+    row.tabIndex = 0; row.setAttribute("role", "button"); row.setAttribute("aria-pressed", armedIndex === i);
     row.addEventListener("click", () => armOrPaint(i));
+    row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); armOrPaint(i); } });
     container.appendChild(row);
   });
   updateCounts();
@@ -1131,7 +1203,7 @@ function renderThreads() {
     }
   });
   const hint = document.getElementById("stashHint");
-  if (hint) hint.textContent = STASH ? `, your stash first` : ` (no stash.json yet: add one next to chart_editor.py to list your own threads first)`;
+  if (hint) hint.textContent = STASH ? `, your stash first` : "";
   const cl = document.getElementById("colorLine"), cc = DATA.converter && DATA.converter.colors;
   if (cl) { if (cc && cc.line) { cl.textContent = cc.line; cl.style.display = "block"; } else cl.style.display = "none"; }
 }
@@ -1175,12 +1247,12 @@ function updateProgress() {
   const done = FINDINGS.filter(f => reviewState[f.id] && reviewState[f.id] !== "skipped").length;
   const skipped = FINDINGS.filter(f => reviewState[f.id] === "skipped").length;
   document.getElementById("progressText").textContent =
-    total ? `${done} of ${total} recommended corrections reviewed` + (skipped ? ` · ${skipped} skipped` : "")
-          : "No corrections recommended";
+    total ? `${done} of ${total} suggested fixes reviewed` + (skipped ? ` · ${skipped} skipped` : "")
+          : "Nothing needs fixing";
   document.getElementById("progressFill").style.width = total ? (100 * done / total) + "%" : "100%";
   document.getElementById("tierNote").textContent = total
-    ? `Below: ${INSPECT.length} optional inspection${INSPECT.length === 1 ? "" : "s"} (no source-backed change) and ${FINE.length} mark${FINE.length === 1 ? "" : "s"} checked and left as they are.`
-    : `The original supports the chart as it is. Below: ${INSPECT.length} optional inspection${INSPECT.length === 1 ? "" : "s"} and ${FINE.length} mark${FINE.length === 1 ? "" : "s"} checked and left as they are.`;
+    ? `Also below: ${INSPECT.length} optional ${INSPECT.length === 1 ? "look" : "looks"}, and ${FINE.length} ${FINE.length === 1 ? "spot" : "spots"} that ${FINE.length === 1 ? "is" : "are"} fine as is.`
+    : `The chart matches your picture. Also below: ${INSPECT.length} optional ${INSPECT.length === 1 ? "look" : "looks"}, and ${FINE.length} ${FINE.length === 1 ? "spot" : "spots"} that ${FINE.length === 1 ? "is" : "are"} fine as is.`;
   const badge = document.getElementById("tabBadge");
   const pending = total - done - skipped;
   badge.textContent = pending; badge.style.display = (total && pending > 0) ? "inline" : "none";
@@ -1204,24 +1276,24 @@ function buildList() {
   box.innerHTML = "";
   // tier 1
   const h1 = document.createElement("div"); h1.className = "tierhead rec";
-  h1.innerHTML = `Recommended corrections <span class="tcount">${FINDINGS.length}</span>`;
+  h1.innerHTML = `Suggested fixes <span class="tcount">${FINDINGS.length}</span>`;
   box.appendChild(h1);
   if (!FINDINGS.length) {
-    const p = document.createElement("div"); p.className = "help"; p.textContent = "None. The source supports the chart as it is.";
+    const p = document.createElement("div"); p.className = "help"; p.textContent = "None. The chart matches your picture.";
     box.appendChild(p);
   }
   for (const g of groupBy(FINDINGS)) box.appendChild(makeGroup("rec", g.title, g.items));
   // tier 2
   const o = document.createElement("details"); o.className = "tier2"; o.id = "insWrap";
-  o.innerHTML = `<summary><span>Optional inspections <span class="tcount">${INSPECT.length}</span></span><span class="tsub">no source-backed change; inspect if needed</span></summary>`;
+  o.innerHTML = `<summary><span>Optional looks <span class="tcount">${INSPECT.length}</span></span><span class="tsub">probably fine; look if you're curious</span></summary>`;
   const inner = document.createElement("div"); inner.className = "tier2body";
   for (const g of groupBy(INSPECT)) inner.appendChild(makeGroup("ins", g.title, g.items));
-  if (!INSPECT.length) { const p = document.createElement("div"); p.className = "help"; p.textContent = "Nothing to inspect."; inner.appendChild(p); }
+  if (!INSPECT.length) { const p = document.createElement("div"); p.className = "help"; p.textContent = "Nothing here."; inner.appendChild(p); }
   o.appendChild(inner);
   box.appendChild(o);
   // fine
   const fw = document.createElement("details"); fw.className = "tier2"; fw.id = "fineWrap";
-  fw.innerHTML = `<summary><span>Checked and left as they are <span class="tcount">${FINE.length}</span></span><span class="tsub">the original supports them</span></summary>`;
+  fw.innerHTML = `<summary><span>Checked and left as they are <span class="tcount">${FINE.length}</span></span><span class="tsub">they match your picture</span></summary>`;
   const fi = document.createElement("div"); fi.className = "tier2body";
   for (const g of groupBy(FINE)) fi.appendChild(makeGroup("fine", g.title, g.items));
   if (!FINE.length) { const p = document.createElement("div"); p.className = "help"; p.textContent = "Nothing listed."; fi.appendChild(p); }
@@ -1587,12 +1659,13 @@ try {
 } catch (e) { /* ignore: start from the file */ }
 try {
   const sp = JSON.parse(localStorage.getItem(PAL_KEY) || "null");
-  if (sp && sp.pal && sp.pal.length === DATA.palette.length) {
-    sp.pal.forEach((v, i) => setPal(i, v));
+  if (sp && sp.pal && sp.pal.length >= DATA.palette.length) {
+    sp.pal.forEach((v, i) => { if (!DATA.palette[i]) DATA.palette.push({}); setPal(i, v); });
     pinned.clear(); (sp.pins || []).forEach(i => pinned.add(i));
     updateBare();
   }
 } catch (e) { /* ignore: threads start from the file */ }
+if (cells.some(row => row.some(v => !DATA.palette[v]))) cells = original.map(row => row.slice());   // colors didn't come back: start over
 document.getElementById("autosaveNote").style.display = "block";
 
 (function initReview() {
@@ -1611,10 +1684,10 @@ document.getElementById("autosaveNote").style.display = "block";
   const src = CHECK.source || {};
   const warn = /FALLBACK|no source/i.test(GEOM_NOTE || src.how || "");
   noteEl.className = "geomNote" + (warn ? " warn" : "");
-  noteEl.textContent = "Source map: " + (GEOM_NOTE || src.how || "");
+  noteEl.textContent = warn ? (GEOM_NOTE || src.how || "") : "";       // only worth reading when something is off
   const s = CHECK.summary || {};
   if (s.source_agreement !== null && s.source_agreement !== undefined) {
-    noteEl.textContent += `  ·  ${(100 * s.source_agreement).toFixed(1)}% of stitches agree with their source`;
+    noteEl.textContent += `${warn ? "  ·  " : ""}${(100 * s.source_agreement).toFixed(1)}% of stitches match your picture.`;
   }
   buildList();
   updateProgress(); refreshList();
@@ -1630,6 +1703,7 @@ updateHistoryButtons();
 updateStatus();
 render();
 showTab(CHECK ? "review" : "edit");
+if (window.self !== window.top) requestAnimationFrame(fitAll);      // inside the web page: start with the whole design in view
 
 // Demo / screenshot hooks (headless Chrome): #finding=<id>  #ghost=<0-1>  #under  #center  #edge  #fit  #tab=view|edit|review
 // #hover=ROW,COL (1-based) shows the status-bar readout
@@ -1681,7 +1755,7 @@ def make_ghost(img, geom, max_dim=2600):
 def load_dmc_table():
     """[[num, name, r, g, b], ...] from dmc_match.py (its curated DMC table), embedded so the Threads tab can search and rank by dE2000."""
     try:
-        from tools.dmc_match import DMC
+        from tools.dmc_match import DMC_ALL as DMC
         return [[str(n), nm, int(rgb[0]), int(rgb[1]), int(rgb[2])] for n, nm, rgb in DMC]
     except Exception as e:
         print(f"[editor] DMC table not loaded ({type(e).__name__}: {e}); the Swap list will be empty")
