@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookie maker | Juliana’s Needlepoint</title>
+<meta name="description" content="Scan your finished needlepoint and get a finishing board at the right size, ready to print and cut. Free, in your browser.">
+<link rel="canonical" href="https://julianamapper.com/needlepoint/cookie/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://julianamapper.com/needlepoint/cookie/">
+<meta property="og:title" content="Cookie maker | Juliana’s Needlepoint"><meta property="og:description" content="Scan your finished needlepoint and get a finishing board at the right size, ready to print and cut. Free, in your browser."><meta property="og:image" content="https://julianamapper.com/needlepoint/toile/cookie_maker.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23376E5A'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia,serif'%20font-size='40'%20font-weight='700'%20fill='%23F7F5F0'%20text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#212C56}a:hover{color:#A3134F}
+a:focus-visible,summary:focus-visible{outline:3px solid #212C56;outline-offset:3px}
+.toile{background:linear-gradient(rgb(250 247 239/.8),rgb(250 247 239/.8)),#FAF7EF url(../toile/tile.webp) top center/540px}
+.score{border-collapse:separate;border-spacing:0}
+.score tbody tr:first-child>*{border-top:0}
+summary{cursor:pointer}
+
+.skip{position:fixed;left:12px;top:-80px;z-index:9;background:#fff;padding:14px 20px;border-radius:10px;font:700 17px Archivo,sans-serif}.skip:focus{top:8px}
+[id]{scroll-margin-top:20px}button:focus-visible,input:focus-visible{outline:3px solid #212C56;outline-offset:3px}
+.pic{background:#FAF7EF;border:1px solid #E6DFCC;border-radius:18px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:190px;box-sizing:border-box}.pic img{max-width:100%;max-height:360px}#coaster .pic img{max-height:440px}
+form{display:flex;flex-direction:column;gap:14px;font-size:17px;line-height:1.45}form label{font-weight:600;display:block}form input[type=email]{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:48px;padding:10px 14px;font:17px Archivo,sans-serif;border:1px solid #7C84A3;border-radius:10px;background:#fff;color:#212C56}
+form input[aria-invalid=true]{outline:3px solid #A3134F}.tick{display:flex!important;gap:12px;align-items:flex-start;font-weight:450!important;min-height:44px}.tick input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#2459C4}
+form button{background:#FF8A57;border:0;color:#212C56;font:650 17px Archivo,sans-serif;min-height:50px;border-radius:99px;padding:10px 26px;cursor:pointer;align-self:flex-start}form button:disabled{opacity:.6}
+.good{background:#EFF5D3;border-radius:12px;padding:12px 16px}.bad{background:#FFE6F0;border-radius:12px;padding:12px 16px}.hp{position:absolute;left:-9999px}
+main ul{margin:10px 0 0;padding-left:22px;font-size:17px;line-height:1.6;max-width:62ch}main h2+p{margin-top:10px!important}.drop{border:1.5px dashed #7C84A3;border-radius:18px;padding:30px 20px;text-align:center;margin-top:22px}.drop.over{background:#E9EDF8}
+#msg,#done{margin:16px 0 0;font-size:17px;line-height:1.5}.good,.bad,.warn{border-radius:12px;padding:12px 16px}.good{background:#EFF5D3}.bad{background:#FFE6F0}.warn,#cut{background:#FFF1D6}#cut{border-radius:12px;padding:12px 16px;margin:14px 0 0;font-size:16px}
+.go{background:#FF8A57;border:1.5px solid #FF8A57}.alt{background:none;border:1.5px solid #212C56}.go,.alt{color:#212C56;font:650 17px Archivo,sans-serif;min-height:48px;border-radius:99px;padding:10px 24px;cursor:pointer}.go:disabled,.alt:disabled{opacity:.5;cursor:default}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:32px;align-items:start;margin-top:22px}@media(max-width:820px){.bench{grid-template-columns:minmax(0,1fr)}}
+#cv{display:block;width:100%;aspect-ratio:1;border-radius:14px;touch-action:none;cursor:move}#cv:focus-visible{outline:3px solid #212C56;outline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{background:#FFFEFA;border:1.5px solid #7C84A3;color:#212C56;border-radius:99px;min-height:44px;padding:8px 18px;font:600 16px Archivo,sans-serif;cursor:pointer}.chip[aria-pressed=true]{background:#212C56;border-color:#212C56;color:#fff}
+.f{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;align-items:flex-end}.f label,.lab{font-size:16px;font-weight:600}.f label{flex:1 1 118px}.f input,.f select{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:5px;border:1px solid #7C84A3;border-radius:10px;background:#fff;color:#212C56;font:17px Archivo,sans-serif;padding:8px 12px}
+.lab{margin:18px 0 0}.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 0;font-size:16px}.key i{display:inline-block;width:28px;border-top:4px solid #E0246F;vertical-align:middle;margin-right:8px}.key i.b{border-top:4px dashed #2459C4}
+.result{background:#E9EDF8;border-radius:18px;padding:20px 22px;margin-top:22px}#size{font-size:32px;font-weight:750;letter-spacing:-.01em}[hidden]{display:none!important}</style>
+</head>
+<body>
+<a class="skip" href="#page">Skip to the page</a>
+<div class="toile" style="min-height: 100vh; color: #212C56; font-family: Archivo, 'Segoe UI', sans-serif; font-stretch: 105%">
+<header style="background: #FFFEFA; border-bottom: 1px solid #E6DFCC; padding: 8px clamp(16px, 4vw, 48px)">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 28px; font-size: 17px">
+<a href="../" style="display: inline-flex; align-items: center; min-height: 48px; font-weight: 750; font-size: 19px; color: #212C56; text-decoration: none">Juliana’s Needlepoint</a>
+<nav aria-label="Needlepoint" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px"><a href="../#tools" style="display: inline-flex; align-items: center; min-height: 44px; color: #212C56; font-weight: 700; text-decoration: underline; text-underline-offset: 6px">Tools</a><a href="../rito/" style="display: inline-flex; align-items: center; min-height: 44px; color: #212C56; font-weight: 500; text-decoration: none; text-underline-offset: 6px">Reviews</a><a href="../files/" style="display: inline-flex; align-items: center; min-height: 44px; color: #212C56; font-weight: 500; text-decoration: none; text-underline-offset: 6px">Files</a><a href="../#patterns" style="display: inline-flex; align-items: center; min-height: 44px; color: #212C56; font-weight: 500; text-decoration: none; text-underline-offset: 6px">Patterns</a><a href="../coffee/" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #212C56; font-weight: 600; text-decoration: none"><img src="../toile/mug_pink.webp" alt="" style="height: 30px; width: auto">Buy me a coffee</a></nav>
+</div>
+</header>
+<main id="page" style="max-width: 1120px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); display: flex; flex-direction: column; gap: 28px">
+<section style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)"><p style="margin: 0; font-size: 17px; font-weight: 650">Cookie maker (beta)</p>
+<h1 style="margin: 0; font-size: clamp(34px, 4.4vw, 54px); line-height: 1.08; font-weight: 750; letter-spacing: -0.02em; text-wrap: balance">What size cookie do I need?</h1>
+<p style="margin: 14px 0 0; font-size: 19px; line-height: 1.55; max-width: 62ch">The cookie is the stiff board your stitching wraps around, for an ornament or a flat finish. Scan your finished piece, and I’ll trace the edge, go in two stitches, and give you a cookie to print and cut.</p>
+<div class="drop" id="drop"><p style="margin: 0 0 14px; font-size: 20px; font-weight: 700">Drop your scan here</p><input id="file" type="file" accept="image/png,image/jpeg" hidden><button type="button" class="go" id="pick">Choose a scan</button>
+<p style="margin: 14px 0 0; font-size: 16px; color: #4A5377">PNG or JPG, straight from your scanner. It stays on your device.</p></div>
+<div id="msg" role="status"></div>
+<ul><li>It has to be a scan, not a photo. A scan knows its real size.</li><li>Scan at 300 or 600 DPI, with black paper behind the canvas and space on every side.</li></ul></section>
+<section id="work" hidden style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)"><h2 style="margin: 0; font-size: clamp(27px, 2.8vw, 36px); line-height: 1.15; font-weight: 750; letter-spacing: -0.015em; text-wrap: balance">Check the edge</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; max-width: 62ch; text-wrap: pretty">The pink line should sit on the outside of your stitching. If it doesn’t, drag the round handles, or type a size.</p>
+<div class="bench"><div><canvas id="cv" width="800" height="800" tabindex="0" role="img" aria-label="Your scan, with the stitching edge in pink and the cookie in blue. Arrow keys move the shape. Use the size boxes to resize it."></canvas>
+<p class="key"><span><i></i>Edge of the stitching</span><span><i class="b"></i>Cookie</span></p><p id="cut" hidden>This piece touches the edge of the scan, so part of it may be missing. Scan it again with space around it.</p></div>
+<div><div id="pieceRow"><p class="lab" style="margin-top: 0">Which piece?</p><div class="chips" id="pieces"></div></div>
+<p class="lab">Cookie shape</p><div class="chips"><button type="button" class="chip" data-shape="circle" aria-pressed="false">Circle</button><button type="button" class="chip" data-shape="oval" aria-pressed="false">Oval</button><button type="button" class="chip" data-shape="rect" aria-pressed="false">Rectangle</button><button type="button" class="chip" data-shape="round" aria-pressed="false">Rounded corners</button><button type="button" class="chip" data-shape="trace" id=follow aria-pressed="false">Follow the edge</button></div>
+<div class="f" id="sizes"><label><span id="wlabel">Stitching width (in)</span><input id="w" type="number" step="0.02" min="0.4"></label><label id="hrow">Stitching height (in)<input id="h" type="number" step="0.02" min="0.4"></label><label id="turnRow">Turn (degrees)<input id="deg" type="number" step="0.5" min="-45" max="45"></label></div>
+<div class="f"><label>Canvas mesh<select id="mesh"><option>10</option><option>12</option><option selected>13</option><option>14</option><option>18</option></select></label><label>Stitches to go in<input id="stitches" type="number" value="2" min="0" max="8" step="0.5"></label></div>
+<div class="result"><p style="margin: 0; font-size: 16px; font-weight: 600">Your cookie</p><div id="size" aria-live="polite"></div>
+<div class="f" style="margin-top: 10px"><label>How many on the page<select id="copies"><option>1</option><option selected>2</option><option>4</option><option value="99">Fill the page</option></select></label></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px"><button type="button" class="go" id="pdf">Get the PDF to print</button><button type="button" class="alt" id="svg">Cutting file (SVG)</button></div><div id="done" role="status"></div></div>
+</div></div></section>
+<script src="trace.js"></script><script src="page.js"></script><section aria-label="Buy me a coffee" style="background: #FCE4ED; border: 1px solid #F3C6D7; border-radius: 24px; padding: clamp(22px, 3vw, 34px) clamp(24px, 4vw, 52px); display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px">
+<img src="../toile/mug_pink.webp" alt="" loading="lazy" style="height: 84px; width: auto">
+<div style="flex: 1 1 320px"><h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 750">Did this save you a few hours or a few bucks?</h2><p style="margin: 6px 0 0; font-size: 17px; line-height: 1.55">We want to make needlepoint accessible, so the tools and files are free.</p></div>
+<a href="../coffee/"  style="background: transparent; border: 1.5px solid #212C56; color: #212C56; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; box-sizing: border-box; padding: 10px 24px; border-radius: 99px; font-size: 17px; font-weight: 650; text-decoration: none">Buy me a coffee</a></section>
+
+</main>
+<footer style="background: #FFFEFA; border-top: 1px solid #E6DFCC; padding: 36px clamp(16px, 4vw, 48px)">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px">
+<img src="../toile/ndlpt_letters.webp" alt="NDLPT, in letters filled with needles, thread, and scissors" style="width: 170px; height: auto">
+<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 0 26px"><a href="../../" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">Juliana’s main site</a><a href="../feedback/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">Feedback</a><a href="../accessibility/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">Accessibility</a><a href="../privacy/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 550">Privacy</a></nav>
+</div>
+</footer>
+</div>
+</body>
+</html>

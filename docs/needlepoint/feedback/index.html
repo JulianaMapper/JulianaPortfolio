@@ -205,7 +205,7 @@ main,body.compact main{max-width:1120px;margin:28px auto}main.plain{display:bloc
 <p>These tools are still in testing, so this really helps. Broken things, confusing steps, ideas, and nice words are all welcome.</p>
 <form id="fb" class="card" novalidate>
   <label for="about">What is it about?
-    <select id="about"><option>Pattern maker</option><option>Transfer maker</option><option>Files</option><option>Rito Reviews</option><option>The main needlepoint page</option><option>Accessibility</option><option>Something else</option></select></label>
+    <select id="about"><option>Pattern maker</option><option>Transfer maker</option><option>Cookie maker</option><option>Files</option><option>Rito Reviews</option><option>The main needlepoint page</option><option>Accessibility</option><option>Something else</option></select></label>
   <fieldset><legend>What kind of note is it?</legend>
     <label class="pick"><input type="radio" name="kind" value="Something broke" checked> Something broke</label>
     <label class="pick"><input type="radio" name="kind" value="Something is confusing"> Something is confusing</label>
@@ -226,7 +226,7 @@ main,body.compact main{max-width:1120px;margin:28px auto}main.plain{display:bloc
 <script>
 {
 const $ = (i) => document.getElementById(i);
-const want = { pattern: 0, transfer: 1, accessibility: 5 }[new URLSearchParams(location.search).get("about")];
+const want = { pattern: 0, transfer: 1, accessibility: 6 }[new URLSearchParams(location.search).get("about")];
 if (want !== undefined) $("about").selectedIndex = want;
 const say = (cls, text) => { $("fbOut").innerHTML = `<div class="${cls}"></div>`; $("fbOut").firstChild.textContent = text; };
 $("fb").addEventListener("submit", async (e) => {
