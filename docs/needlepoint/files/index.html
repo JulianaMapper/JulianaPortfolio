@@ -59,7 +59,7 @@ main ul{margin:10px 0 0;padding-left:22px;font-size:17px;line-height:1.6;max-wid
 <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <button type="submit">Get the bag tag files</button>
 <div class="out" role="status"></div>
-<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A5377">Your download starts right here. See the <a href="../privacy/">privacy notice</a>.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A5377">Your download starts on the next page. See the <a href="../privacy/">privacy notice</a>.</p>
 </form><div class="pic" style="order: -1"><img src="img/tags_front_back.png" alt="A circle bag tag in two pieces: the front with a round opening, and the solid back" loading="lazy"></div></div>
 </section>
 <section id="floss-bobbins" style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)">
@@ -74,7 +74,7 @@ main ul{margin:10px 0 0;padding-left:22px;font-size:17px;line-height:1.6;max-wid
 <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <button type="submit">Get the bobbin files</button>
 <div class="out" role="status"></div>
-<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A5377">Your download starts right here. See the <a href="../privacy/">privacy notice</a>.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A5377">Your download starts on the next page. See the <a href="../privacy/">privacy notice</a>.</p>
 </form></div>
 </section>
 <section id="coaster" style="background: #FFFEFA; border: 1px solid #E6DFCC; border-radius: 24px; padding: clamp(24px, 4vw, 52px)">
@@ -91,7 +91,7 @@ main ul{margin:10px 0 0;padding-left:22px;font-size:17px;line-height:1.6;max-wid
 <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <button type="submit">Get the coaster file</button>
 <div class="out" role="status"></div>
-<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A5377">Your download starts right here. See the <a href="../privacy/">privacy notice</a>.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A5377">Your download starts on the next page. See the <a href="../privacy/">privacy notice</a>.</p>
 </form>
 </div></div>
 </section>
@@ -108,6 +108,7 @@ document.querySelectorAll("form.get").forEach((form) => {
       const r = await fetch("https://needlepoint-site-api.tabulaespatial.workers.dev/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: el.email.value, agree: el.agree.checked, news: el.news.checked, website: el.website.value, file: form.dataset.file }) });
       const j = await r.json();
       if (!r.ok || !j.download) throw new Error(j.error || "That didn’t work. Please try again.");
+      try { sessionStorage.setItem("np-download", j.download); location.href = "../thanks/"; return; } catch {}      // the thank-you page starts the download
       say("good", "Thank you! Your download is starting. "); const a = document.createElement("a"); a.href = j.download; a.textContent = "Download it again"; out.append(a); location.href = j.download;
     } catch (x) { say("bad", x instanceof TypeError ? "I couldn’t reach the download. Check your connection and try again." : x.message); }
     b.disabled = false;
@@ -126,6 +127,6 @@ document.querySelectorAll("form.get").forEach((form) => {
 </div>
 </footer>
 </div>
-<script src="/needlepoint/count.js?v=1798562157" defer></script>
+<script src="/needlepoint/count.js?v=1798562228" defer></script>
 </body>
 </html>
