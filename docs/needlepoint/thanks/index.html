@@ -45,7 +45,7 @@ try {
   const link = sessionStorage.getItem("np-download");
   if (link && link.startsWith("https://needlepoint-site-api.tabulaespatial.workers.dev/download?t=")) {
     document.getElementById("again").href = link; document.getElementById("dl").hidden = false;
-    if (sessionStorage.getItem("np-started") !== link) { sessionStorage.setItem("np-started", link); location.href = link; }      // once, not on every reload
+    if (sessionStorage.getItem("np-started") !== link) { sessionStorage.setItem("np-started", link); addEventListener("load", () => setTimeout(() => { location.href = link; }, 400)); }      // once, not on every reload
   }
 } catch {}
 </script>
@@ -57,6 +57,6 @@ try {
 </div>
 </footer>
 </div>
-<script src="/needlepoint/count.js?v=1798562228" defer></script>
+<script src="/needlepoint/count.js?v=1798604919" defer></script>
 </body>
 </html>
