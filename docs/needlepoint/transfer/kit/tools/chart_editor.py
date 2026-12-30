@@ -133,6 +133,9 @@ HTML_TEMPLATE = r"""<!doctype html>
   button.danger { color: var(--danger); }
   .row { display: flex; gap: 6px; flex-wrap: wrap; }
   .zoomrow { display: flex; align-items: center; gap: 8px; }
+  #wordsBox label:not(.chk) { display: block; margin: 8px 0 3px; font-size: 13px; font-weight: 600; }
+  #wordsBox textarea, #wordsBox select { width: 100%; box-sizing: border-box; min-height: 38px; padding: 7px 9px; border: 1px solid #8a877c; border-radius: 7px; background: #fff; color: inherit; font: 15px/1.35 inherit; font-family: inherit; }
+  #wMsg { margin: 8px 0 4px; font-size: 14px; font-weight: 600; } #wMove [data-dr] { min-width: 40px; }
   #zoomLabel { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 5.5em; }
   .swatch-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
   .swatch-row:hover { background: #f0efe9; }
@@ -343,6 +346,24 @@ HTML_TEMPLATE = r"""<!doctype html>
             <div class="th-list" id="addList"></div>
           </div>
         </section>
+        <section id="wordsBox">
+          <h2>Add words</h2>
+          <label for="wText">Your words</label>
+          <textarea id="wText" rows="2" placeholder="Type here. Press Enter for a new line."></textarea>
+          <label for="wFont">Font (the number is how many stitches tall)</label>
+          <select id="wFont"></select>
+          <label for="wColor">Thread color</label>
+          <select id="wColor"></select>
+          <div class="help">For another color, use <b>+ Add a DMC color</b> above first.</div>
+          <label class="chk" id="wClearRow"><input type="checkbox" id="wClear" checked> Clear one stitch around the letters</label>
+          <div id="wMsg" role="status"></div>
+          <div id="wMove" style="display:none">
+            <div class="help">Click or drag on the chart to move the words, or use the arrows.</div>
+            <div class="row" style="margin-top:6px"><button data-dr="0" data-dc="-1" aria-label="Move words left">&larr;</button><button data-dr="-1" data-dc="0" aria-label="Move words up">&uarr;</button><button data-dr="1" data-dc="0" aria-label="Move words down">&darr;</button><button data-dr="0" data-dc="1" aria-label="Move words right">&rarr;</button><button id="wCenter">Center</button></div>
+            <div class="row" style="margin-top:6px"><button class="primary" id="wPlace">Add to the chart</button><button id="wCancel">Cancel</button></div>
+          </div>
+          <details class="help" style="margin-top:8px"><summary>Font credits</summary>Redrawn in stitches from Google Fonts, under the SIL Open Font License: <span id="wCredit"></span>. Mini 5 is original.</details>
+        </section>
         <section>
           <h2>Edit history</h2>
           <div class="row">
@@ -432,6 +453,7 @@ const GHOST_S = __GHOST_S__;          // px per stitch inside that image
 const CHECK = __FINDINGS__;           // needlepoint_check.py report (or null)
 const GEOM_NOTE = __GEOM_NOTE__;
 const DMC_TABLE = __DMC__;            // [[num, name, r, g, b], ...] from dmc_match.py (the curated table; shopping shortlist, confirm on a card)
+const LETTER_FONTS = __LETTER_FONTS__;  // tools/letter_fonts.json (stitch fonts that are free to share)
 const STASH = __STASH__;              // stash.json next to this script ({name, threads:[{num, name, rgb, in_stock}]}) or null
 const NC = DATA.nc, NR = DATA.nr;
 const M = 28;                          // margin around the chart for row / column numbers
@@ -451,6 +473,7 @@ let focusFinding = null;            // finding currently shown in the review car
 let previewColor = null;            // palette index hovered in the "Try another color" strip
 let previewMap = null, previewLabel = "", previewTo = null;   // color-merge preview: Map(cellKey -> palette idx)
 
+let wordMap = null;                 // "Add words" preview: Map(cellKey -> palette idx), nothing applied yet
 const canvas = document.getElementById("chart");
 const ctx = canvas.getContext("2d");
 const wrap = document.getElementById("canvasWrap");
@@ -557,7 +580,7 @@ function render() {
 
   for (let r = 0; r < NR; r++) {
     for (let c = 0; c < NC; c++) {
-      const idx = (previewMap && previewMap.has(r * NC + c)) ? previewMap.get(r * NC + c) : cells[r][c];
+      const idx = (wordMap && wordMap.has(r * NC + c)) ? wordMap.get(r * NC + c) : (previewMap && previewMap.has(r * NC + c)) ? previewMap.get(r * NC + c) : cells[r][c];
       if (under) {
         if (BARE[idx]) continue;                 // bare canvas: let the original show through
         ctx.globalAlpha = 1 - view.ghostOp;
@@ -1005,7 +1028,7 @@ function renderPaletteUI() {
     row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); armOrPaint(i); } });
     container.appendChild(row);
   });
-  updateCounts();
+  updateCounts(); wordColors();
 }
 
 window.addEventListener("keydown", e => {
@@ -1650,6 +1673,76 @@ document.getElementById("altBtn").addEventListener("click", () => {
   strip.style.display = "flex";
 });
 
+// ---------------------------------------------------------------- add words (2026-12-29)
+const W = { at: null, grid: null, drag: false };
+const wEl = id => document.getElementById(id);
+function wordGrid(text, f) {          // same rules as lettering.py render_text (centered lines, empty rows trimmed)
+  const missing = new Set(), gap = Math.floor(f.height / 2) + 1;
+  const lines = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').split("\n").map(line => {
+    const cols = []; let prev = false;
+    for (let ch of line) {
+      if (ch === " ") { for (let i = 0; i < f.word_gap; i++) cols.push(null); prev = false; continue; }
+      const g = f.glyphs[ch] || f.glyphs[ch.toUpperCase()];
+      if (!g) { missing.add(ch); continue; }
+      if (prev) for (let i = 0; i < f.letter_gap; i++) cols.push(null);
+      for (let x = 0; x < g[0].length; x++) cols.push(g.map(row => row[x] === "X"));
+      prev = true;
+    }
+    return cols;
+  });
+  const w = Math.max(0, ...lines.map(l => l.length)), pts = [];
+  lines.forEach((cols, i) => { const x0 = Math.floor((w - cols.length) / 2); cols.forEach((col, x) => { if (col) col.forEach((on, y) => { if (on) pts.push([i * (f.height + gap) + y, x0 + x]); }); }); });
+  if (!pts.length) return { pts, w: 0, h: 0, missing };
+  const r0 = Math.min(...pts.map(p => p[0])), c0 = Math.min(...pts.map(p => p[1]));
+  pts.forEach(p => { p[0] -= r0; p[1] -= c0; });
+  return { pts, h: Math.max(...pts.map(p => p[0])) + 1, w: Math.max(...pts.map(p => p[1])) + 1, missing };
+}
+function wordColors() {
+  const s = wEl("wColor"), was = s.value, lum = i => DATA.palette[i].rgb.reduce((a, b) => a + b, 0);
+  const ids = DATA.palette.map((_, i) => i).filter(i => !BARE[i]);
+  s.innerHTML = ids.map(i => `<option value="${i}">${escapeHtml(colorName(i))}</option>`).join("");
+  s.value = ids.includes(+was) && was !== "" ? was : String(ids.slice().sort((a, b) => lum(a) - lum(b))[0] ?? "");
+}
+function centerWords() { W.at = [Math.round((NR - W.grid.h) / 2), Math.round((NC - W.grid.w) / 2)]; }
+function showWords(recenter) {
+  const text = wEl("wText").value, msg = wEl("wMsg"), g = W.grid = wordGrid(text, LETTER_FONTS.fonts[wEl("wFont").value]);
+  wordMap = null; wEl("wMove").style.display = "none";
+  const lost = g.missing.size ? ` This font doesn’t have ${[...g.missing].join(" ")}, so I left it out.` : "";
+  if (!g.pts.length) { W.at = null; msg.textContent = text.trim() ? lost.trim() : ""; render(); return; }
+  if (!wEl("wColor").value) { msg.textContent = "Add a DMC color first."; render(); return; }
+  if (g.w > NC || g.h > NR) {
+    W.at = null; msg.textContent = `Too big: these words are ${g.w} × ${g.h} stitches and your chart is ${NC} × ${NR}. Try a smaller font, fewer letters, or a second line.` + lost; render(); return;
+  }
+  if (!W.at || recenter) centerWords();
+  W.at = [Math.max(0, Math.min(NR - g.h, W.at[0])), Math.max(0, Math.min(NC - g.w, W.at[1]))];
+  const to = +wEl("wColor").value, bare = BARE.indexOf(true); wordMap = new Map();
+  if (wEl("wClear").checked && bare >= 0) g.pts.forEach(([r, c]) => { for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const R = r + W.at[0] + y, C = c + W.at[1] + x; if (R >= 0 && C >= 0 && R < NR && C < NC && !BARE[cells[R][C]]) wordMap.set(R * NC + C, bare); } });
+  g.pts.forEach(([r, c]) => wordMap.set((r + W.at[0]) * NC + c + W.at[1], to));
+  msg.textContent = `${g.w} × ${g.h} stitches. Not added yet.` + lost;
+  wEl("wMove").style.display = ""; render();
+}
+function endWords() { wEl("wText").value = ""; W.at = null; W.drag = false; wordMap = null; wEl("wMove").style.display = "none"; wEl("wMsg").textContent = ""; render(); }
+wEl("wFont").innerHTML = Object.entries(LETTER_FONTS.fonts).map(([k, f]) => `<option value="${k}">${escapeHtml(f.label)}</option>`).join("");
+wEl("wCredit").textContent = Object.values(LETTER_FONTS.fonts).map(f => f.from).filter(n => n !== "original").join(", ");
+wEl("wText").addEventListener("input", () => showWords(true));
+wEl("wFont").addEventListener("change", () => showWords(true));
+wEl("wColor").addEventListener("focus", wordColors); wEl("wColor").addEventListener("change", () => showWords());
+wEl("wClear").addEventListener("change", () => showWords());
+wEl("wCenter").addEventListener("click", () => showWords(true));
+wEl("wCancel").addEventListener("click", endWords);
+document.querySelectorAll("#wMove [data-dr]").forEach(b => b.addEventListener("click", () => { W.at[0] += +b.dataset.dr; W.at[1] += +b.dataset.dc; showWords(); }));
+wEl("wPlace").addEventListener("click", () => {
+  if (!wordMap) return;
+  const patch = [];
+  wordMap.forEach((to, key) => { const r = (key / NC) | 0, c = key % NC; if (cells[r][c] !== to) { patch.push({ r, c, from: cells[r][c], to }); cells[r][c] = to; } });
+  if (patch.length) { history.push(patch); redoStack = []; }
+  endWords(); afterEdit(); wEl("wMsg").textContent = "Added. Undo takes it back off.";
+});
+function wordsTo(e) { const cell = cellFromEvent(e); if (!cell) return; W.at = [cell.r - (W.grid.h >> 1), cell.c - (W.grid.w >> 1)]; showWords(); }
+wrap.addEventListener("mousedown", e => { if (!wordMap || e.button !== 0) return; e.stopPropagation(); W.drag = true; wordsTo(e); }, true);
+wrap.addEventListener("mousemove", e => { if (!W.drag) return; e.stopPropagation(); wordsTo(e); }, true);
+window.addEventListener("mouseup", () => { W.drag = false; }, true);
+
 // ---------------------------------------------------------------- init
 document.getElementById("metaText").textContent =
   `${NC} x ${NR} stitches = ${NC * NR} total  |  ${DATA.palette.length} colors  |  mesh ${MESH}`;
@@ -1795,6 +1888,7 @@ def build_html(data, safe_name, ghost=None, ghost_scale=16, findings=None, geom_
     html = html.replace("__GEOM_NOTE__", js(geom_note))
     html = html.replace("__DMC__", js(load_dmc_table() if dmc is None else dmc))
     html = html.replace("__STASH__", js(stash))
+    html = html.replace("__LETTER_FONTS__", (Path(__file__).with_name("letter_fonts.json")).read_text(encoding="utf-8").replace("</", "<\\/"))
     html = html.replace("__PAGE_TITLE__", str(title).replace("<", "&lt;"))
     return html
 
